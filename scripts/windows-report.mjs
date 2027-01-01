@@ -27,6 +27,13 @@ assert.equal(report.kernel, 'C++ x64')
 assert.equal(report.games.length, 8)
 assert.equal(new Set(report.games.map((g) => g.key)).size, 8)
 const extra = evidence(root, software, toolFolder)
+const playable = [
+  ['Prisma.html', 'Jogar Prisma'],
+  ['Web-Hangar.html', 'Acenar com o Lume'],
+]
+  .filter(([file]) => existsSync(join(root, file)))
+  .map(([file, label]) => '<a href="' + file + '">' + label + '</a>')
+  .join('')
 assert.ok(report.timerAndKeyboard && report.resizePauseRestart)
 if (warp) {
   assert.ok(
@@ -147,7 +154,7 @@ nav.top{gap:10px 17px;justify-content:flex-start}section div,.gallery{grid-templ
 <div class="hero" id="inicio"><article><small>DIRECT3D 12 &nbsp; / &nbsp; WINDOWS X64</small>
 <h1>Oito jogos<br>do Hub ao Player</h1>
 <p>Os oito percursos chegaram à vitória no editor e em cada Jogar.exe na ${esc(report.adapter)}. Todos os pares de capturas tiveram o mesmo SHA-256.</p>
-<nav><a href="Prisma.html">Jogar Prisma</a><a href="Web-Hangar.html">Acenar com o Lume</a><a href="${hub ? '#hub' : 'hub.png'}">Ver o Hub</a></nav>
+<nav>${playable || '<a href="#jogos">Ver partidas</a>'}<a href="${hub ? '#hub' : 'hub.png'}">Ver o Hub</a></nav>
 </article><a href="editor-prisma.png"><img src="editor-prisma.png" alt="Cena Prisma no editor da Somnium"></a></div>
 <div class="numbers"><div><strong>8 / 8</strong><span>Percursos completos</span></div><div><strong>24 / 24</strong><span>Imagens idênticas</span></div>
 <div><strong>${extra.passed}</strong><span>Verificações no editor</span></div>

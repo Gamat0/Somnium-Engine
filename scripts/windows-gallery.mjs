@@ -372,8 +372,8 @@ export function evidence(root, software, toolsDir) {
     pictures.join('') +
     '</div></section>'
   const results =
-    '<section id="provas"><h2>Detalhes da verificação</h2><p>Os testes de autoria rodam numa cópia temporária. A verificação por software omite as exportações de arquivo.</p>' +
-    checklist('Editor com GPU', root, editor) +
+    '<section id="provas"><h2>Detalhes da verificação</h2><p>Os testes de autoria rodam numa cópia temporária. Cada execução usa as capturas do próprio adaptador para conferir os quadros.</p>' +
+    checklist(editor.adapter?.startsWith('WARP') ? 'Editor com WARP' : 'Editor com GPU', root, editor) +
     (warp ? checklist('Editor com WARP', software, warp) : '') +
     summaries.join('') +
     '</section>'

@@ -11,6 +11,10 @@ try {
   const check = watch(page)
   await page.context().setOffline(true)
   await page.goto(file(join(root, 'index.html')))
+  for (const game of ['Prisma.html', 'Web-Hangar.html']) {
+    const link = page.locator('.hero a[href="' + game + '"]')
+    assert.equal(await link.count(), existsSync(join(root, game)) ? 1 : 0, game)
+  }
   const refs = await page.evaluate(async () => {
     for (const img of document.images) img.loading = 'eager'
     await Promise.all([...document.images].map((img) => img.decode()))
