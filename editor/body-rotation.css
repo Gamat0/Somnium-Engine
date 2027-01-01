@@ -1,0 +1,197 @@
+/* Os campos de física usam a paleta do Inspetor e preservam as unidades em painéis estreitos. */
+.studio .inspector.property-inspector .physics-fields {
+  --ins-label: clamp(110px, 50%, 154px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  container-type: inline-size;
+  .physics-part {
+    min-width: 0;
+    position: relative;
+  }
+  summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 23px;
+    font-weight: 550;
+    list-style: none;
+    user-select: none;
+  }
+  summary::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-right: 1.5px solid var(--ins-muted);
+    border-bottom: 1.5px solid var(--ins-muted);
+    transform: rotate(-45deg);
+    margin: 0 3px 0 1px;
+  }
+  details[open] > summary::before {
+    transform: translateY(-1px) rotate(45deg);
+  }
+  .physics-part > details > summary {
+    background: color-mix(in srgb, var(--ins-head) 75%, var(--ins-bg));
+    border-block: 1px solid var(--ins-line);
+    padding: 0 6px;
+    min-height: 25px;
+  }
+  .physics-part:has(> .icon) > details > summary {
+    padding-right: 25px;
+  }
+  .physics-part > .icon {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 21px;
+    height: 21px;
+  }
+  summary small {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 450;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  summary:hover {
+    color: var(--white);
+    background-color: #ffffff0d;
+  }
+  summary:focus-visible,
+  .physics-bits button:focus-visible {
+    outline: 1px solid var(--ins-highlight);
+    outline-offset: -1px;
+  }
+  details > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding-top: 4px;
+  }
+  .field > span:first-child,
+  .vector-name > span {
+    white-space: normal;
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+  }
+  .field > input[type='checkbox'] {
+    justify-self: start;
+  }
+  .physics-mesh {
+    display: grid;
+    gap: 4px;
+    margin-block: 3px;
+    min-width: 0;
+  }
+  .physics-mesh > div {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .physics-mesh button {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  small {
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+  }
+  .field output {
+    font-size: 11px;
+    color: var(--ins-muted);
+    line-height: 1.25;
+  }
+  .physics-slider {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 50px;
+    align-items: center;
+    gap: 5px;
+  }
+  .physics-slider input[type='range'] {
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    accent-color: var(--ins-highlight);
+  }
+  .field.vector {
+    --ins-label: clamp(90px, 37%, 154px);
+  }
+  .physics-tensor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  @container (max-width: 358px) {
+    .physics-tensor .field.vector {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+  }
+  .physics-group {
+    margin-top: 2px;
+    border-top: 1px solid color-mix(in srgb, var(--ins-line) 72%, transparent);
+  }
+  .physics-group > summary {
+    padding-inline-start: 3px;
+    min-height: 21px;
+  }
+  .physics-group > div {
+    border-left: 1px solid var(--ins-line);
+    margin: 0 0 2px 6px;
+    padding: 0 0 2px 8px;
+  }
+  .physics-axes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .physics-axes label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 20px;
+    cursor: pointer;
+  }
+  .physics-axes b {
+    font-weight: 550;
+  }
+  .physics-axes .axis0 b {
+    color: #ed929c;
+  }
+  .physics-bits {
+    margin: 4px 0 6px;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .physics-bits button {
+    color: var(--ins-muted);
+    background: var(--ins-input);
+    padding: 0;
+    height: 20px;
+    font-size: 11px;
+    border: 1px solid var(--ins-line);
+    border-radius: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .physics-bits button[aria-pressed='true'] {
+    color: var(--white);
+    background: var(--ins-selected);
+    opacity: 1;
+  }
+  .physics-bits button:enabled:hover {
+    border-color: var(--ins-highlight);
+  }
+  @container (max-width: 252px) {
+    .field.vector {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+      padding-bottom: 2px;
+    }
+    .physics-axes label {
+      gap: 2px;
+    }
+  }
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src blob: data:; worker-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Somnium · Conversor C#</title>
+<style>{{css}}</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" width="33" height="33" aria-hidden="true"><path fill="#8fceff" d="M4 10 18 2l14 8v16L18 34 4 26zm15 5 9-5-10-5-10 5zm1 4v10l9-5V14z"/><path fill="#28405e" d="m8 14 8 5v10l-8-5z"/></svg>
+<div><b>Somnium</b><small>VERSÃO {{version}}</small></div></div>
+<h1>Conversor de scripts C#</h1>
+<button id="help">Como usar</button>
+</header>
+<main>
+<div class="actions">
+<input type="file" id="files" accept=".cs" multiple hidden>
+<button id="open" class="light">Abrir arquivos .cs</button>
+<button id="new">Novo script</button>
+<button id="demo">Exemplos</button>
+<span class="spacer"></span>
+<button id="compile" class="primary" title="Ctrl + Enter">Analisar e converter</button>
+<button id="cancel" hidden>Cancelar</button>
+<button id="export" title="Salvar as cópias convertidas e o diagnóstico" disabled>Salvar ZIP</button>
+<button id="ide" title="Manter os originais e adaptar a cada compilação com o SDK .NET 10" disabled>Projeto .NET</button>
+</div>
+<div class="work">
+<aside>
+<h2>Scripts <span id="total"></span></h2>
+<div id="list" role="group" aria-label="Arquivos do lote"></div>
+<p>Arraste arquivos .cs para adicionar ao lote. Os originais em disco ficam intactos.</p>
+<button id="remove">Remover do lote</button>
+</aside>
+<section class="editor">
+<div class="title"><h2>Entrada</h2><label><input id="name" aria-label="Nome do script" maxlength="83" spellcheck="false" autocomplete="off"></label></div>
+<textarea id="source" aria-label="Código de entrada" translate="no" spellcheck="false" wrap="off"></textarea>
+</section>
+<section class="editor">
+<div class="title"><h2>Somnium</h2><span id="flag">Aguardando</span></div>
+<textarea id="converted" aria-label="Código convertido" translate="no" spellcheck="false" readonly wrap="off" placeholder="A cópia convertida aparecerá aqui."></textarea>
+</section>
+</div>
+<section class="console">
+<div class="title"><h2>Console</h2><output id="state" role="status" aria-live="polite"></output>
+<span class="spacer"></span><button id="report" disabled>Salvar diagnóstico</button></div>
+<div id="messages"></div>
+</section>
+<footer>Roslyn · .NET 10 · Processamento local
+<span class="spacer"></span><button id="credits">Código aberto e licenças</button></footer>
+</main>
+<dialog id="info"><form method="dialog"><button>Fechar</button></form>
+<div id="guide">
+<h2>Trazer scripts para a Somnium</h2>
+<p>Use <b>Abrir arquivos .cs</b> para adicionar arquivos relacionados, ou cole um trecho em <b>Novo script</b>. Escolha um nome sem espaços como <code>Piloto.cs</code>. Use um arquivo por componente, com o mesmo nome da classe.</p>
+<p>Pressione <b>Ctrl + Enter</b> para converter e compilar o lote com a API da Somnium. Esta ferramenta opera offline. Os arquivos ficam apenas na memória da aba e as alterações se perdem se a fechar.</p>
+<p>O painel Somnium mostra a versão adaptada. Selecione um diagnóstico para localizar a linha nessa cópia. Corrija a entrada à esquerda e repita a análise. Se houver um tipo ausente, confira primeiro se adicionou os outros scripts necessários. Bibliotecas UnityEngine, UnityEditor e pacotes de terceiros não acompanham o compilador.</p>
+<p>O ZIP contém as cópias compiláveis em <code>Scripts</code> e um relatório JSON. Extraia-o, abra a Somnium e use <b>Ferramentas → Scripts C# → Importar da IDE</b> para selecionar a pasta Scripts. Revise o resultado e teste a cena com F5. A compilação não garante o comportamento do jogo, os vínculos da cena nem a aparência de materiais.</p>
+<p>Para continuar editando o código de entrada, use <b>Projeto .NET</b>. Extraia o ZIP inteiro e abra <code>Projeto.csproj</code>. Edite os originais em <code>Scripts</code> e rode <code>dotnet build</code> com o SDK .NET 10. O adaptador gera as cópias em <code>Gerados</code> quando houver fontes da Unity. Para voltar ao editor, importe <code>Scripts</code>. O pacote contém as bibliotecas de desenvolvimento da Somnium e a licença MIT.</p>
+<p>O botão <b>Exemplos</b> adiciona os dois laboratórios e um exemplo de física. Cada lote admite até 512 arquivos de 250 mil caracteres e 4 milhões de caracteres no conjunto. Fontes com nomes repetidos devem ser renomeadas antes da importação.</p>
+</div>
+<div id="terms" hidden><h2>Licença e dependências</h2><p>O ZIP do conversor inclui o código da ferramenta. Os avisos da distribuição Somnium estão reproduzidos abaixo.</p><pre>{{license}}</pre></div>
+</dialog>
+<script type="application/json" id="examples">{{examples}}</script>
+<script type="application/octet-stream" id="runtime">{{runtime}}</script>
+<script type="application/octet-stream" id="compiler">{{compiler}}</script>
+<script type="text/plain" id="worker">{{worker}}</script>
+<script>{{app}}</script>
+</body></html>

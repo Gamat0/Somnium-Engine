@@ -1,0 +1,10 @@
+{
+  "name": "somnium-test-host",
+  "publisher": "somnium-tests",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "vscode": "^1.100.0"
+  }
+}

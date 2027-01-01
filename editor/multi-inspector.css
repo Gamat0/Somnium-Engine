@@ -1,0 +1,76 @@
+.studio .multi-title,
+.studio .multi-common label,
+.studio .multi-actions,
+.studio .multi-list button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.studio .multi-title {
+  padding: 10px 9px 6px;
+}
+.studio .multi-title > svg {
+  color: var(--sn-accent);
+}
+.studio .multi-common {
+  padding: 1px 10px 9px;
+}
+.studio .multi-common label {
+  font-size: 12px;
+  color: #d7dbe2;
+}
+.studio .multi-common input[type='checkbox'] {
+  width: 13px;
+}
+.studio .multi-inspector .axis input::placeholder {
+  color: var(--ins-highlight);
+  opacity: 1;
+}
+.studio .multi-inspector .mixed-axis input:placeholder-shown:not(:focus) {
+  background-color: color-mix(in srgb, var(--ins-highlight) 8%, var(--ins-input));
+  cursor: text;
+}
+.studio .multi-inspector .mixed-preview {
+  grid-column: 1 / -1;
+  color: var(--ins-highlight);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.studio .multi-inspector .multi-hint {
+  margin: 6px 0 2px;
+  color: #bfc8d2;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.studio .multi-actions {
+  justify-content: center;
+  padding: 10px 6px 3px;
+}
+.studio .multi-actions .btn {
+  width: auto;
+  padding: 0 9px;
+  min-height: 23px;
+  gap: 6px;
+  flex: 0 1 auto;
+}
+.studio .multi-list button {
+  height: 21px;
+  width: 100%;
+  padding: 0 5px;
+}
+.studio .multi-list button:hover {
+  background: var(--sn-active);
+}
+.studio .multi-list span,
+.studio .multi-list small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.studio .multi-list small {
+  color: #c4cbd3;
+  margin-left: auto;
+}
+.studio .tree-row.primary.current {
+  box-shadow: inset 2px 0 var(--sn-accent);
+}

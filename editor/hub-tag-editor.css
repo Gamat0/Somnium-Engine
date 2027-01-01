@@ -1,0 +1,62 @@
+.hub-tag-editor form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.hub-tag-editor .row:first-child {
+  margin-bottom: 9px;
+  color: var(--soft);
+}
+.hub-tag-editor .row svg {
+  color: var(--main);
+}
+.hub-tag-editor strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hub-tag-editor label {
+  flex: 1;
+  font-weight: 550;
+}
+.hub-tag-editor input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.hub-tag-editor fieldset {
+  border: 0;
+  padding: 0;
+  margin: 8px 0 0;
+  min-width: 0;
+}
+.hub-tag-editor legend {
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 550;
+}
+.hub-tag-editor fieldset > div {
+  display: flex;
+  flex-wrap: wrap;
+  overflow-y: auto;
+  gap: 6px;
+  max-height: min(130px, 28dvh);
+}
+.hub-tag-editor fieldset button {
+  padding: 4px 8px;
+  color: var(--soft);
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--sub);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.hub-tag-editor fieldset button:hover:not(:disabled) {
+  border-color: var(--main);
+  color: var(--white);
+}
+.hub-tag-editor fieldset button[aria-pressed='true'] {
+  background: var(--chosen);
+  color: var(--glow);
+  border-color: var(--focus);
+}

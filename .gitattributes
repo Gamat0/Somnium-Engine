@@ -1,0 +1,14 @@
+# Preserve os bytes do pacote de fontes mesmo com core.autocrlf no Windows.
+# Para arquivos novos use o padrão LF descrito em .editorconfig.
+* -text
+*.md diff=markdown
+*.cs diff=csharp
+*.cpp diff=cpp
+*.hpp diff=cpp
+*.png binary
+*.webp binary
+*.ico binary
+*.glb binary
+*.fbx binary
+*.wasm binary
+*.bin binary

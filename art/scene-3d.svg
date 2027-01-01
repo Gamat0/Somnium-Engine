@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <radialGradient id="sky" r=".78">
+      <stop stop-color="#394675"/><stop offset="1" stop-color="#161d34"/>
+    </radialGradient>
+    <linearGradient id="glass" x2=".75" y2="1">
+      <stop stop-color="#cde3ff" stop-opacity=".72"/><stop offset="1" stop-color="#678eff" stop-opacity=".17"/>
+    </linearGradient>
+    <pattern id="grid" x="0" y="0" width="32" height="30" patternUnits="userSpaceOnUse">
+      <circle r="1.15" cx="16" cy="15" fill="#bed2ff" opacity=".38"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <g fill="none" stroke="#8db6ff" stroke-width="1.5" stroke-linejoin="round">
+    <path opacity=".46" stroke-dasharray="4 7" d="M320 38V320 M154 266L481 99M477 263L154 97 M324 72L154 159M316 72L486 159M316 286L487 198M324 286L155 198"/>
+    <path d="M320 74L420 126L320 178L220 126Z" fill="url(#glass)"/>
+    <path d="M220 126V234L320 286V178Z" fill="url(#glass)" opacity=".77"/>
+    <path d="M420 126V234L320 286V178Z" fill="#3154ac" opacity=".5"/>
+    <path d="M320 74V182L420 234M320 182L220 234" stroke-dasharray="6 5"/>
+    <path d="M320 74L420 126V234L320 286L220 234V126Z M220 126L320 178L420 126 M320 178V286" stroke="#d1eaff" stroke-width="3"/>
+  </g>
+  <g fill="#ebf6ff">
+    <circle cx="220" cy="126" r="5"/><circle cx="320" cy="178" r="5"/><circle cx="420" cy="126" r="5"/>
+    <circle cx="320" cy="74" r="5"/><circle cx="220" cy="234" r="5"/><circle cx="420" cy="234" r="5"/><circle cx="320" cy="286" r="5"/>
+  </g>
+</svg>

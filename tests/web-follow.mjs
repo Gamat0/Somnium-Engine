@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: MIT
+import assert from 'node:assert/strict'
+import { Matrix4, Vector3 } from 'three'
+import { browser, file, watch, observeCameraMatrices } from './browser.mjs'
+
+const b = await browser()
+const pg = await b.newPage({ viewport: { width: 1520, height: 940 } })
+const check = watch(pg)
+const button = (name, root = pg) => root.getByRole('button', { name, exact: true })
+const menu = (name) => pg.getByRole('menuitem', { name, exact: true })
+const scene = pg.locator('.world-view:has(.scene-tools) canvas')
+const player = pg.locator('.sn-game canvas')
+const badge = pg.getByText('Acompanhando seleção', { exact: true })
+const key = (code) => pg.keyboard.press(code)
+const near = (a, b, msg) => assert.ok(a.distanceTo(b) < 0.0001, msg + ' ' + a.toArray() + ' / ' + b.toArray())
+
+async function frame(canvas = scene) {
+  await pg.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  const { viewMatrix, projectionMatrix } = await canvas.evaluate((c) => c.matrices)
+  const pose = new Matrix4().fromArray(viewMatrix).invert()
+  return {
+    position: new Vector3().setFromMatrixPosition(pose),
+    back: new Vector3().setFromMatrixColumn(pose, 2),
+    scale: projectionMatrix[5],
+    parallel: projectionMatrix[15] === 1,
+  }
+}
+
+async function move(x) {
+  const input = pg.getByLabel('Posição X', { exact: true })
+  await input.fill(String(x))
+  await input.blur()
+  return frame()
+}
+
+try {
+  // Verifique as matrizes entregues ao WebGL sem expor a câmera no aplicativo.
+  await observeCameraMatrices(pg)
+  await pg.goto(file(process.argv[2] ?? 'dist/index.html'))
+  await button('Novo projeto').click()
+  await pg.locator('.creator nav button').filter({ hasText: 'Cena 3D' }).click()
+  await button('Criar projeto').click()
+  await button('Objeto').click()
+  await menu('Formas 3D').hover()
+  await menu('Cubo').click()
+  await move(0)
+  await key('Shift+f')
+  await badge.waitFor()
+  const original = await frame()
+  const moved = await move(4)
+  near(moved.position, original.position.clone().add(new Vector3(4, 0, 0)), 'Segue em perspectiva')
+  near(moved.back, original.back, 'Mantém orientação')
+  assert.equal(moved.scale, original.scale)
+  await key('Shift+f')
+  await badge.waitFor({ state: 'hidden' })
+  near((await move(6)).position, moved.position, 'Soltar deixa a câmera onde estava')
+  await button('Alternar projeção da vista').click()
+  await button('Objeto').click()
+  await menu('Seguir seleção').click()
+  await badge.waitFor()
+  const parallel = await frame()
+  assert.ok(parallel.parallel)
+  const next = await move(2)
+  near(next.position, parallel.position.clone().sub(new Vector3(4, 0, 0)), 'Segue em ortográfica')
+  assert.equal(next.scale, parallel.scale)
+  const area = await scene.boundingBox()
+  const x = area.x + area.width * 0.5
+  const y = area.y + area.height * 0.5
+  await pg.mouse.move(x, y)
+  await pg.mouse.down({ button: 'middle' })
+  await pg.mouse.move(x + 42, y + 14)
+  await pg.mouse.up({ button: 'middle' })
+  await badge.waitFor({ state: 'hidden' })
+  const manual = await frame()
+  near((await move(7)).position, manual.position, 'Pan encerra o acompanhamento')
+  await key('Shift+f')
+  await badge.waitFor()
+  await key('f')
+  await badge.waitFor({ state: 'hidden' })
+  await key('Shift+f')
+  await badge.waitFor()
+  await button('Câmera principal', pg.locator('.tree')).click()
+  await badge.waitFor({ state: 'hidden' })
+  await button('Cubo', pg.locator('.tree')).click()
+  console.log('Web · seguir seleção, escala, perspectiva, ortográfica, menu, pan, F e troca de alvo OK')
+
+  await pg.getByTitle('Layout do editor').click()
+  await menu('Cena e jogo').click()
+  await button('Restaurar vista').click()
+  const beforePlay = await frame()
+  await button('Jogar (F5)').click()
+  await pg.waitForFunction(() => document.querySelector('.sn-game canvas')?.matrices?.viewMatrix)
+  const game = await frame(player)
+  await scene.focus()
+  await key('Shift+f')
+  await badge.waitFor()
+  assert.ok((await frame()).position.distanceTo(beforePlay.position) > 0.1)
+  const after = await frame(player)
+  near(after.position, game.position, 'A câmera de jogo mantém a posição')
+  near(after.back, game.back, 'A câmera de jogo mantém a rotação')
+  await button('Parar (F5)').click()
+  await player.waitFor({ state: 'detached' })
+  near((await frame()).position, beforePlay.position, 'Parar restaura a vista anterior')
+  assert.equal(await badge.count(), 0)
+  console.log('Web · câmera do Jogo independente e retorno à edição OK')
+
+  await button('2D').click()
+  await button('Objeto').click()
+  await menu('Formas 3D').hover()
+  await menu('Esfera').click()
+  await move(7)
+  await button('Cubo', pg.locator('.tree')).click({ modifiers: ['Control'] })
+  await key('Shift+f')
+  await badge.waitFor()
+  const group = await frame()
+  const translated = await move(9)
+  near(translated.position, group.position.clone().add(new Vector3(2, 0, 0)), 'Acompanha o grupo em 2D')
+  assert.equal(translated.scale, group.scale)
+  await key('Delete')
+  await button('Excluir', pg.getByRole('dialog', { name: 'Excluir seleção' })).click()
+  await badge.waitFor({ state: 'hidden' })
+  await key('Control+z')
+  assert.equal(await pg.locator('.tree-row.current').count(), 2)
+  assert.equal(await badge.count(), 0, 'Restaurar objetos não reativa um comando antigo')
+  await key('Shift+f')
+  await badge.waitFor()
+  await key('Control+n')
+  const dialog = pg.getByRole('dialog', { name: 'Nova cena' })
+  await button('Criar', dialog).click()
+  await dialog.waitFor({ state: 'detached' })
+  await badge.waitFor({ state: 'hidden' })
+  assert.equal(await pg.locator('.tree-row.current').count(), 0)
+  check()
+  console.log('Web · grupo em 2D, remoção da seleção, histórico e troca de cena OK')
+} finally {
+  await b.close()
+}

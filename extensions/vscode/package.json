@@ -1,0 +1,77 @@
+{
+  "name": "somnium-csharp",
+  "displayName": "Somnium • Scripts C#",
+  "description": "Sugestões da API, parâmetros, documentação em português e diagnósticos locais para os scripts da Somnium.",
+  "publisher": "somnium-engine",
+  "icon": "somnium.png",
+  "version": "1.0.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "somnium",
+    "C#",
+    "scripts",
+    "jogos"
+  ],
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onLanguage:csharp",
+    "workspaceContains:Somnium.json"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "somnium.api",
+        "title": "Consultar API do projeto",
+        "category": "Somnium"
+      },
+      {
+        "command": "somnium.check",
+        "title": "Verificar scripts C#",
+        "category": "Somnium"
+      },
+      {
+        "command": "somnium.restart",
+        "title": "Recarregar assistência C#",
+        "category": "Somnium"
+      }
+    ],
+    "configuration": {
+      "title": "Somnium",
+      "properties": {
+        "somnium.suggestions": {
+          "scope": "resource",
+          "type": "boolean",
+          "default": true,
+          "description": "Mostrar sugestões de símbolos e modelos da Somnium em Scripts/*.cs."
+        },
+        "somnium.diagnostics": {
+          "scope": "resource",
+          "type": "boolean",
+          "default": true,
+          "description": "Analisar os scripts abertos e mostrar erros e avisos em Problemas."
+        },
+        "somnium.signatures": {
+          "scope": "resource",
+          "type": "boolean",
+          "default": true,
+          "description": "Mostrar assinaturas e parâmetros da API Somnium durante a digitação."
+        }
+      }
+    }
+  }
+}

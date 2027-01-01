@@ -1,0 +1,238 @@
+/* SPDX-License-Identifier: MIT */
+dialog.terrain-window {
+  width: min(1060px, 96vw);
+  height: min(680px, 94vh);
+  background: #373737;
+  color: #dfdfdf;
+  border-radius: 5px;
+  --panel: #373737;
+  --deep: #242424;
+  --line: #222;
+  --muted: #b9b9b9;
+  --text: #dfdfdf;
+  --accent: #73baff;
+  font-size: 12px;
+}
+.terrain-window > header,
+.terrain-window > footer {
+  background: #303030;
+  padding: 10px 14px;
+}
+.terrain-window > .modal-body {
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  line-height: 1.4;
+}
+.terrain-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  height: 100%;
+  color: #dedede;
+}
+.terrain-work button,
+.terrain-work select,
+.terrain-work input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #1f1f1f;
+  border-radius: 3px;
+  background: #252525;
+  min-width: 0;
+  min-height: 23px;
+}
+.terrain-work button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 7px;
+  background: #484848;
+  cursor: pointer;
+}
+.terrain-work button:hover:enabled {
+  background: #585858;
+}
+.terrain-work button[aria-pressed='true'],
+.terrain-work button[aria-pressed='true']:hover {
+  background: #305d87;
+  border-color: #417bb3;
+  color: white;
+}
+.terrain-work button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.terrain-work input,
+.terrain-work select {
+  padding: 2px 5px;
+  accent-color: #70afe8;
+}
+.terrain-work input[type='range'] {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.terrain-work input[type='checkbox'] {
+  margin: 0;
+  justify-self: start;
+}
+.tr-left {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #303030;
+}
+.tr-bar,
+.tr-files,
+.tr-layers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tr-bar {
+  padding: 6px 8px;
+  flex-wrap: wrap;
+}
+.tr-bar i {
+  flex: 1;
+}
+.tr-view {
+  position: relative;
+  min-height: 110px;
+  flex: 1;
+  overflow: hidden;
+  background: linear-gradient(#617689, #344353 70%, #2d3945);
+  border-block: 1px solid #191919;
+}
+.tr-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+.tr-corner,
+.tr-caption {
+  position: absolute;
+  background: #222c;
+  border-radius: 4px;
+}
+.tr-corner {
+  right: 10px;
+  top: 10px;
+  padding: 3px;
+}
+.tr-caption {
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 8px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.tr-brush {
+  padding: 9px 14px;
+  overflow: auto;
+  max-height: 40%;
+}
+.tr-layers {
+  padding: 4px 0;
+}
+.tr-layers button {
+  width: 35px;
+  height: 25px;
+}
+.tr-layers button[aria-pressed='true'] {
+  outline: 2px solid #a2d6ff;
+}
+.tr-controls {
+  overflow: auto;
+  min-height: 0;
+  padding: 0 13px 14px;
+  border-left: 1px solid #1e1e1e;
+}
+.tr-controls h3 {
+  font-size: 12px;
+  background: #444;
+  border-block: 1px solid #242424;
+  margin: 12px -13px 8px;
+  padding: 6px 13px;
+  color: #fff;
+}
+.tr-controls h3:first-child {
+  margin-top: 0;
+}
+.tr-size {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.tr-size input {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+}
+.tr-slider,
+.tr-controls > label,
+.tr-controls details label,
+.tr-seed {
+  display: grid;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 0;
+  grid-template-columns: 110px minmax(0, 1fr);
+}
+.tr-seed {
+  grid-template-columns: 110px minmax(0, 1fr) 30px;
+}
+.tr-slider {
+  grid-template-columns: 105px minmax(0, 1fr) 67px;
+}
+.tr-controls details {
+  margin-top: 10px;
+  border-block-start: 1px solid #242424;
+}
+.tr-controls summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 9px 0;
+}
+.tr-controls summary:hover {
+  color: #add8ff;
+}
+.tr-regen,
+.tr-files button {
+  width: 100%;
+}
+.tr-files,
+.tr-regen {
+  margin-bottom: 6px;
+}
+.terrain-work small,
+.tr-status {
+  font-size: 12px;
+  color: #c6c6c6;
+}
+.tr-status {
+  margin-right: auto;
+}
+@media (max-width: 740px) {
+  .terrain-window > .modal-body {
+    overflow: auto;
+  }
+  .terrain-work {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .tr-left {
+    min-height: 430px;
+  }
+  .tr-controls {
+    overflow: visible;
+  }
+}

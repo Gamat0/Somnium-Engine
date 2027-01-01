@@ -1,0 +1,2268 @@
+{
+  "materials": [
+    {
+      "id": "c60f23504b3e428ba550aca0023a00fd",
+      "name": "Standard",
+      "color": "#bfd4f0",
+      "emission": "#000000",
+      "roughness": 1,
+      "metalness": 1,
+      "opacity": 1,
+      "alphaMode": "opaque",
+      "cullFace": "back",
+      "asset": "3936616eb4f5437284604eb88b2b9402",
+      "unlit": false,
+      "tile": 1,
+      "tileY": 1,
+      "offsetUV": [
+        0,
+        0
+      ],
+      "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+      "normalScale": 0.76,
+      "normalYUp": true,
+      "metalRoughMap": "e982e497c19642acb11bacde2752859d",
+      "occlusionMap": "e982e497c19642acb11bacde2752859d",
+      "occlusionStrength": 0.55,
+      "alphaCut": 0,
+      "receive": true
+    },
+    {
+      "id": "8a5bed22a65b4282871276071ca1c7f7",
+      "name": "HDRP-Lit",
+      "color": "#bfd4f0",
+      "emission": "#44ff67",
+      "emissionIntensity": 2.6,
+      "roughness": 1,
+      "metalness": 1,
+      "opacity": 1,
+      "alphaMode": "opaque",
+      "cullFace": "back",
+      "asset": "3936616eb4f5437284604eb88b2b9402",
+      "unlit": false,
+      "tile": 1,
+      "tileY": 1,
+      "offsetUV": [
+        0,
+        0
+      ],
+      "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+      "normalScale": 0.8,
+      "normalYUp": true,
+      "metalRoughMap": "e186999f3edf475e99e24cdd88719a7c",
+      "occlusionMap": "e186999f3edf475e99e24cdd88719a7c",
+      "occlusionStrength": 1,
+      "alphaCut": 0,
+      "receive": true
+    },
+    {
+      "id": "54a828affa9b4404bf06d42e1e3c79f1",
+      "name": "HDRP-Unlit",
+      "color": "#bfd4f0",
+      "emission": "#44ff67",
+      "emissionIntensity": 2.6,
+      "roughness": 0.75,
+      "metalness": 0.05,
+      "opacity": 0.8,
+      "alphaMode": "blend",
+      "cullFace": "back",
+      "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+      "unlit": true,
+      "tile": 1,
+      "tileY": 1,
+      "offsetUV": [
+        0,
+        0
+      ],
+      "alphaCut": 0,
+      "receive": true
+    },
+    {
+      "id": "3e8ed910e61642d3accf92255db5e598",
+      "name": "URP-Lit",
+      "color": "#bfd4f0",
+      "emission": "#000000",
+      "roughness": 1,
+      "metalness": 1,
+      "opacity": 0.8,
+      "alphaMode": "opaque",
+      "cullFace": "back",
+      "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+      "unlit": false,
+      "tile": 1,
+      "tileY": 1,
+      "offsetUV": [
+        0,
+        0
+      ],
+      "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+      "normalScale": 0.76,
+      "normalYUp": true,
+      "metalRoughMap": "b3217972f40a4983ac7d1366069a5733",
+      "occlusionMap": "b3217972f40a4983ac7d1366069a5733",
+      "occlusionStrength": 0.55,
+      "alphaCut": 0.57,
+      "receive": true
+    },
+    {
+      "id": "84b9deef4abc42e5b312c455be89356b",
+      "name": "URP-Unlit",
+      "color": "#bfd4f0",
+      "emission": "#000000",
+      "roughness": 0.75,
+      "metalness": 0.05,
+      "opacity": 0.8,
+      "alphaMode": "blend",
+      "cullFace": "back",
+      "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+      "unlit": true,
+      "tile": 1,
+      "tileY": 1,
+      "offsetUV": [
+        0,
+        0
+      ],
+      "alphaCut": 0,
+      "receive": true
+    },
+    {
+      "id": "b2629360e5d2491b84356a31d7012d1c",
+      "name": "URP-SimpleLit",
+      "color": "#bfd4f0",
+      "emission": "#000000",
+      "roughness": 0.5,
+      "metalness": 0,
+      "opacity": 0.8,
+      "alphaMode": "blend",
+      "cullFace": "back",
+      "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+      "unlit": false,
+      "tile": 1,
+      "tileY": 1,
+      "offsetUV": [
+        0,
+        0
+      ],
+      "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+      "normalScale": 0.76,
+      "normalYUp": true,
+      "alphaCut": 0,
+      "receive": true
+    }
+  ],
+  "translations": {
+    "locales": [
+      "pt-BR"
+    ],
+    "rows": []
+  },
+  "scripts": [],
+  "format": 1,
+  "id": "f1a28de5-4145-4826-9d2a-2352198b6d99",
+  "name": "Laboratório de luz",
+  "updated": 1798552151184,
+  "template": "space",
+  "scenes": [
+    {
+      "id": "6c510412a0034895a1c7e4c0a6be76e3",
+      "name": "Materiais",
+      "mode": "3D",
+      "background": "#94adc9",
+      "sky": "clear",
+      "ambient": "#363a42",
+      "ambientGround": "#0c0b09",
+      "power": 1,
+      "fog": 0,
+      "gravity": -9.81,
+      "camera": "45bb75c726cd4aa59ce72f535f85c29b",
+      "entities": [
+        {
+          "renderLayer": 0,
+          "id": "c2f8d8b111e54955bc7633c97e0c84b8",
+          "name": "HDRP-Unlit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            2.55,
+            -1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#44ff67",
+            "emissionIntensity": 2.6,
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 0.8,
+            "alphaMode": "blend",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": true,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "alphaCut": 0,
+            "receive": true,
+            "material": "54a828affa9b4404bf06d42e1e3c79f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "45bb75c726cd4aa59ce72f535f85c29b",
+          "name": "Vista",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.2,
+            10
+          ],
+          "rotation": [
+            -6.8427744,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "",
+          "camera": {
+            "cullingMask": 65535,
+            "projection": "perspective",
+            "size": 10,
+            "fov": 32,
+            "follow": "",
+            "offset": [
+              0,
+              0,
+              20
+            ],
+            "smoothing": 7
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "78de51ff6ed742f69015f964fc0e49f0",
+          "name": "URP-SimpleLit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            2.55,
+            1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 0.5,
+            "metalness": 0,
+            "opacity": 0.8,
+            "alphaMode": "blend",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.76,
+            "normalYUp": true,
+            "alphaCut": 0,
+            "receive": true,
+            "material": "b2629360e5d2491b84356a31d7012d1c",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "fe8b4c01b286489b8d94903a86e39d52",
+          "name": "Standard",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -2.55,
+            1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 1,
+            "metalness": 1,
+            "opacity": 1,
+            "alphaMode": "opaque",
+            "cullFace": "back",
+            "asset": "3936616eb4f5437284604eb88b2b9402",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.76,
+            "normalYUp": true,
+            "metalRoughMap": "e982e497c19642acb11bacde2752859d",
+            "occlusionMap": "e982e497c19642acb11bacde2752859d",
+            "occlusionStrength": 0.55,
+            "alphaCut": 0,
+            "receive": true,
+            "material": "c60f23504b3e428ba550aca0023a00fd",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "1d06c62151e1414b844b84b367cbf2be",
+          "name": "URP-Lit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 1,
+            "metalness": 1,
+            "opacity": 0.8,
+            "alphaMode": "opaque",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.76,
+            "normalYUp": true,
+            "metalRoughMap": "b3217972f40a4983ac7d1366069a5733",
+            "occlusionMap": "b3217972f40a4983ac7d1366069a5733",
+            "occlusionStrength": 0.55,
+            "alphaCut": 0.57,
+            "receive": true,
+            "material": "3e8ed910e61642d3accf92255db5e598",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "d0118e3686c84de0a2b36066977dfe7b",
+          "name": "Sol",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            -39.999996,
+            35.000004,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "",
+          "light": {
+            "type": "sun",
+            "aimFromRotation": true,
+            "color": "#ffffff",
+            "power": 1,
+            "range": 10,
+            "shadows": false
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "30f763c76d2b4c98bf719096b070e03b",
+          "name": "HDRP-Lit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            -1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#44ff67",
+            "emissionIntensity": 2.6,
+            "roughness": 1,
+            "metalness": 1,
+            "opacity": 1,
+            "alphaMode": "opaque",
+            "cullFace": "back",
+            "asset": "3936616eb4f5437284604eb88b2b9402",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.8,
+            "normalYUp": true,
+            "metalRoughMap": "e186999f3edf475e99e24cdd88719a7c",
+            "occlusionMap": "e186999f3edf475e99e24cdd88719a7c",
+            "occlusionStrength": 1,
+            "alphaCut": 0,
+            "receive": true,
+            "material": "8a5bed22a65b4282871276071ca1c7f7",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "390e4a5de43c4a36a34571dfa5c69997",
+          "name": "URP-Unlit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -2.55,
+            -1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 0.8,
+            "alphaMode": "blend",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": true,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "alphaCut": 0,
+            "receive": true,
+            "material": "84b9deef4abc42e5b312c455be89356b",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "editorView": {
+        "position": [
+          0,
+          1.2,
+          10
+        ],
+        "rotation": [
+          -6.8427744,
+          0,
+          0
+        ],
+        "camera": {
+          "cullingMask": 65535,
+          "projection": "perspective",
+          "size": 10,
+          "fov": 41,
+          "follow": "",
+          "offset": [
+            0,
+            0,
+            20
+          ],
+          "smoothing": 7
+        }
+      }
+    },
+    {
+      "id": "a112df0b4d4441498428126c7792334b",
+      "name": "Volume URP",
+      "mode": "3D",
+      "background": "#94adc9",
+      "sky": "clear",
+      "volumes": [
+        {
+          "name": "Volume URP",
+          "enabled": true,
+          "weight": 0.8,
+          "local": false,
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "overrides": [
+            "threshold",
+            "bloom",
+            "spread",
+            "vignetteColor",
+            "vignette",
+            "vignetteSmoothness",
+            "exposure",
+            "contrast",
+            "tint",
+            "saturation",
+            "filmic",
+            "temperature",
+            "whiteTint"
+          ],
+          "radius": 5,
+          "falloff": 4,
+          "exposure": 0.45,
+          "contrast": 0.16,
+          "saturation": -0.22999999,
+          "temperature": 0.22999999,
+          "vignette": 0.35,
+          "vignetteColor": "#0a172e",
+          "vignetteSmoothness": 0.43,
+          "whiteTint": -0.11,
+          "distortion": 0,
+          "fringe": 0,
+          "grain": 0,
+          "tint": "#defad4",
+          "filmic": 1,
+          "bloom": 0.83,
+          "threshold": 1.5168377,
+          "spread": 1.8249999
+        },
+        {
+          "name": "Volume desligado URP",
+          "enabled": false,
+          "weight": 1,
+          "local": false,
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "overrides": [
+            "vignette"
+          ],
+          "radius": 5,
+          "falloff": 4,
+          "exposure": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "temperature": 0,
+          "vignette": 0.94,
+          "distortion": 0,
+          "fringe": 0,
+          "grain": 0,
+          "tint": "#ffffff",
+          "filmic": 0,
+          "bloom": 0,
+          "threshold": 1.05,
+          "spread": 1.15
+        }
+      ],
+      "ambient": "#363a42",
+      "ambientGround": "#0c0b09",
+      "power": 1,
+      "fog": 0,
+      "gravity": -9.81,
+      "camera": "fa44272d1cfa4907b6472e0cc951d83c",
+      "entities": [
+        {
+          "renderLayer": 0,
+          "id": "9b2f08b534ad49529edc5579c0903472",
+          "name": "Volume URP",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "e5d91319898c458d99229e3fc998006c",
+          "name": "HDRP-Unlit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            2.55,
+            -1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#44ff67",
+            "emissionIntensity": 2.6,
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 0.8,
+            "alphaMode": "blend",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": true,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "alphaCut": 0,
+            "receive": true,
+            "material": "54a828affa9b4404bf06d42e1e3c79f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "fa44272d1cfa4907b6472e0cc951d83c",
+          "name": "Vista",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.2,
+            10
+          ],
+          "rotation": [
+            -6.8427744,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "",
+          "camera": {
+            "cullingMask": 65535,
+            "projection": "perspective",
+            "size": 10,
+            "fov": 32,
+            "follow": "",
+            "offset": [
+              0,
+              0,
+              20
+            ],
+            "smoothing": 7
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "949814a77346440aacc1caedbb7b262c",
+          "name": "URP-SimpleLit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            2.55,
+            1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 0.5,
+            "metalness": 0,
+            "opacity": 0.8,
+            "alphaMode": "blend",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.76,
+            "normalYUp": true,
+            "alphaCut": 0,
+            "receive": true,
+            "material": "b2629360e5d2491b84356a31d7012d1c",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "73915a3a65e5457292272e19cc485ce6",
+          "name": "Standard",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -2.55,
+            1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 1,
+            "metalness": 1,
+            "opacity": 1,
+            "alphaMode": "opaque",
+            "cullFace": "back",
+            "asset": "3936616eb4f5437284604eb88b2b9402",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.76,
+            "normalYUp": true,
+            "metalRoughMap": "e982e497c19642acb11bacde2752859d",
+            "occlusionMap": "e982e497c19642acb11bacde2752859d",
+            "occlusionStrength": 0.55,
+            "alphaCut": 0,
+            "receive": true,
+            "material": "c60f23504b3e428ba550aca0023a00fd",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "96b2734b73424bc0a06597ec1d0bcfb2",
+          "name": "URP-Lit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 1,
+            "metalness": 1,
+            "opacity": 0.8,
+            "alphaMode": "opaque",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.76,
+            "normalYUp": true,
+            "metalRoughMap": "b3217972f40a4983ac7d1366069a5733",
+            "occlusionMap": "b3217972f40a4983ac7d1366069a5733",
+            "occlusionStrength": 0.55,
+            "alphaCut": 0.57,
+            "receive": true,
+            "material": "3e8ed910e61642d3accf92255db5e598",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "51ed45787e74401fb59ee8391dc0a516",
+          "name": "Sol",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            -39.999996,
+            35.000004,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "",
+          "light": {
+            "type": "sun",
+            "aimFromRotation": true,
+            "color": "#ffffff",
+            "power": 1,
+            "range": 10,
+            "shadows": false
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "eded0797bf50443e9d0ac54d1cc832ee",
+          "name": "HDRP-Lit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            -1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#44ff67",
+            "emissionIntensity": 2.6,
+            "roughness": 1,
+            "metalness": 1,
+            "opacity": 1,
+            "alphaMode": "opaque",
+            "cullFace": "back",
+            "asset": "3936616eb4f5437284604eb88b2b9402",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.8,
+            "normalYUp": true,
+            "metalRoughMap": "e186999f3edf475e99e24cdd88719a7c",
+            "occlusionMap": "e186999f3edf475e99e24cdd88719a7c",
+            "occlusionStrength": 1,
+            "alphaCut": 0,
+            "receive": true,
+            "material": "8a5bed22a65b4282871276071ca1c7f7",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "9d918974bf0544a5a97f0cba81d01c60",
+          "name": "Volume desligado URP",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "4947492e87ad443bb4f66a73764d4c15",
+          "name": "URP-Unlit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -2.55,
+            -1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 0.8,
+            "alphaMode": "blend",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": true,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "alphaCut": 0,
+            "receive": true,
+            "material": "84b9deef4abc42e5b312c455be89356b",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "editorView": {
+        "position": [
+          0,
+          1.2,
+          10
+        ],
+        "rotation": [
+          -6.8427744,
+          0,
+          0
+        ],
+        "camera": {
+          "cullingMask": 65535,
+          "projection": "perspective",
+          "size": 10,
+          "fov": 41,
+          "follow": "",
+          "offset": [
+            0,
+            0,
+            20
+          ],
+          "smoothing": 7
+        }
+      }
+    },
+    {
+      "id": "2ad90a57420c4e54b9e13f4bbe61c169",
+      "name": "Volume HDRP",
+      "mode": "3D",
+      "background": "#94adc9",
+      "sky": "clear",
+      "volumes": [
+        {
+          "name": "Volume HDRP",
+          "enabled": true,
+          "weight": 0.8,
+          "local": false,
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "overrides": [
+            "threshold",
+            "bloom",
+            "spread",
+            "vignetteColor",
+            "vignette",
+            "vignetteSmoothness",
+            "exposure",
+            "contrast",
+            "tint",
+            "saturation",
+            "filmic",
+            "temperature",
+            "whiteTint"
+          ],
+          "radius": 5,
+          "falloff": 4,
+          "exposure": -0.27,
+          "contrast": -0.08,
+          "saturation": 0.14,
+          "temperature": -0.32,
+          "vignette": 0.32,
+          "vignetteColor": "#1f082e",
+          "vignetteSmoothness": 0.6,
+          "whiteTint": 0.07,
+          "distortion": 0,
+          "fringe": 0,
+          "grain": 0,
+          "tint": "#d4f2ff",
+          "filmic": 0.5,
+          "bloom": 0.71,
+          "threshold": 0.6920712,
+          "spread": 2.575
+        },
+        {
+          "name": "Volume desligado HDRP",
+          "enabled": false,
+          "weight": 1,
+          "local": false,
+          "center": [
+            0,
+            0,
+            0
+          ],
+          "overrides": [
+            "vignette"
+          ],
+          "radius": 5,
+          "falloff": 4,
+          "exposure": 0,
+          "contrast": 0,
+          "saturation": 0,
+          "temperature": 0,
+          "vignette": 0.95,
+          "distortion": 0,
+          "fringe": 0,
+          "grain": 0,
+          "tint": "#ffffff",
+          "filmic": 0,
+          "bloom": 0,
+          "threshold": 1.05,
+          "spread": 1.15
+        }
+      ],
+      "ambient": "#363a42",
+      "ambientGround": "#0c0b09",
+      "power": 1,
+      "fog": 0,
+      "gravity": -9.81,
+      "camera": "7415bd12f499409780562d592bc06d43",
+      "entities": [
+        {
+          "renderLayer": 0,
+          "id": "e6b9f38212684b3cbccf2817dad7b950",
+          "name": "Volume HDRP",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "feadd75305924a4c984b282e4625316a",
+          "name": "Volume desligado HDRP",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "8058c94f83044cf19124020f38e074fa",
+          "name": "HDRP-Unlit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            2.55,
+            -1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#44ff67",
+            "emissionIntensity": 2.6,
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 0.8,
+            "alphaMode": "blend",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": true,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "alphaCut": 0,
+            "receive": true,
+            "material": "54a828affa9b4404bf06d42e1e3c79f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "7415bd12f499409780562d592bc06d43",
+          "name": "Vista",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.2,
+            10
+          ],
+          "rotation": [
+            -6.8427744,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "",
+          "camera": {
+            "cullingMask": 65535,
+            "projection": "perspective",
+            "size": 10,
+            "fov": 32,
+            "follow": "",
+            "offset": [
+              0,
+              0,
+              20
+            ],
+            "smoothing": 7
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "8f7d79e677474fdd9767072f0318afd9",
+          "name": "URP-SimpleLit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            2.55,
+            1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 0.5,
+            "metalness": 0,
+            "opacity": 0.8,
+            "alphaMode": "blend",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.76,
+            "normalYUp": true,
+            "alphaCut": 0,
+            "receive": true,
+            "material": "b2629360e5d2491b84356a31d7012d1c",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "13ccd257228846e19f2d49547a0cca93",
+          "name": "Standard",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -2.55,
+            1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 1,
+            "metalness": 1,
+            "opacity": 1,
+            "alphaMode": "opaque",
+            "cullFace": "back",
+            "asset": "3936616eb4f5437284604eb88b2b9402",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.76,
+            "normalYUp": true,
+            "metalRoughMap": "e982e497c19642acb11bacde2752859d",
+            "occlusionMap": "e982e497c19642acb11bacde2752859d",
+            "occlusionStrength": 0.55,
+            "alphaCut": 0,
+            "receive": true,
+            "material": "c60f23504b3e428ba550aca0023a00fd",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "77acee7a4bf74e8392a6621444696abc",
+          "name": "URP-Lit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 1,
+            "metalness": 1,
+            "opacity": 0.8,
+            "alphaMode": "opaque",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.76,
+            "normalYUp": true,
+            "metalRoughMap": "b3217972f40a4983ac7d1366069a5733",
+            "occlusionMap": "b3217972f40a4983ac7d1366069a5733",
+            "occlusionStrength": 0.55,
+            "alphaCut": 0.57,
+            "receive": true,
+            "material": "3e8ed910e61642d3accf92255db5e598",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "290759be136948acb9c69c39de42426d",
+          "name": "Sol",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            -39.999996,
+            35.000004,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "",
+          "light": {
+            "type": "sun",
+            "aimFromRotation": true,
+            "color": "#ffffff",
+            "power": 1,
+            "range": 10,
+            "shadows": false
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "25632da4577f41adbf5f60f758f47801",
+          "name": "HDRP-Lit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            -1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#44ff67",
+            "emissionIntensity": 2.6,
+            "roughness": 1,
+            "metalness": 1,
+            "opacity": 1,
+            "alphaMode": "opaque",
+            "cullFace": "back",
+            "asset": "3936616eb4f5437284604eb88b2b9402",
+            "unlit": false,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "normalMap": "ff8c77eaa4e247a684d56f78848ab4f2",
+            "normalScale": 0.8,
+            "normalYUp": true,
+            "metalRoughMap": "e186999f3edf475e99e24cdd88719a7c",
+            "occlusionMap": "e186999f3edf475e99e24cdd88719a7c",
+            "occlusionStrength": 1,
+            "alphaCut": 0,
+            "receive": true,
+            "material": "8a5bed22a65b4282871276071ca1c7f7",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "6d308676adc74d73b28a874b8f98a469",
+          "name": "URP-Unlit",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -2.55,
+            -1.18,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#bfd4f0",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 0.8,
+            "alphaMode": "blend",
+            "cullFace": "back",
+            "asset": "d0813e4f6aaf4c558b779883ccabdd92",
+            "unlit": true,
+            "tile": 1,
+            "tileY": 1,
+            "offsetUV": [
+              0,
+              0
+            ],
+            "alphaCut": 0,
+            "receive": true,
+            "material": "84b9deef4abc42e5b312c455be89356b",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "continuous": false,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "editorView": {
+        "position": [
+          0,
+          1.2,
+          10
+        ],
+        "rotation": [
+          -6.8427744,
+          0,
+          0
+        ],
+        "camera": {
+          "cullingMask": 65535,
+          "projection": "perspective",
+          "size": 10,
+          "fov": 41,
+          "follow": "",
+          "offset": [
+            0,
+            0,
+            20
+          ],
+          "smoothing": 7
+        }
+      }
+    }
+  ],
+  "start": "6c510412a0034895a1c7e4c0a6be76e3",
+  "assets": [
+    {
+      "id": "d0813e4f6aaf4c558b779883ccabdd92",
+      "name": "Cor.png",
+      "kind": "image",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAIElEQVQYGWOQ3PMh6v805f+4aAZ8kiBNDLh0wsSHhAkAyGmawdDI2dcAAAAASUVORK5CYII="
+    },
+    {
+      "id": "3936616eb4f5437284604eb88b2b9402",
+      "name": "Standard · Base.png",
+      "kind": "image",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAdSURBVChTY5Dc8+H//2nK/3HRDPgkQfRwMOHDfwBMnq9hyFnIMgAAAABJRU5ErkJggg=="
+    },
+    {
+      "id": "ff8c77eaa4e247a684d56f78848ab4f2",
+      "name": "Normal.png",
+      "kind": "image",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAJElEQVQYGWNMaf/yX06OieHRo38M2GgmbILIipmQOdgUDwkTANZdYCzVn/3yAAAAAElFTkSuQmCC"
+    },
+    {
+      "id": "2dc86344e7db413b9d25510fe06c8517",
+      "name": "Mascara.png",
+      "kind": "image",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAKUlEQVQYGWPm/tYScJvz34LZW1LeYKMZHrQ4nAApwkUz4JMEaRoSJgAA00iK2uxdVysAAAAASUVORK5CYII="
+    },
+    {
+      "id": "e982e497c19642acb11bacde2752859d",
+      "name": "Standard · ORM.png",
+      "kind": "image",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAdSURBVChTY/i2nvt/i/mD/7hoBnySIHo4mMD9HwAhkakhbZrAIAAAAABJRU5ErkJggg=="
+    },
+    {
+      "id": "e186999f3edf475e99e24cdd88719a7c",
+      "name": "HDRP-Lit · ORM.png",
+      "kind": "image",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAdSURBVChTY7g5Wff/vMC1/3HRDPgkQfRwMEH3PwC206ZhOiZeSgAAAABJRU5ErkJggg=="
+    },
+    {
+      "id": "b3217972f40a4983ac7d1366069a5733",
+      "name": "URP-Lit · ORM.png",
+      "kind": "image",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAdSURBVChTY/h2mPt/S+aD/7hoBnySIHo4mMD9HwCpLbHhbH3wJQAAAABJRU5ErkJggg=="
+    }
+  ],
+  "prefabs": [],
+  "input": {
+    "left": "KeyA,ArrowLeft",
+    "right": "KeyD,ArrowRight",
+    "up": "KeyW,ArrowUp",
+    "down": "KeyS,ArrowDown",
+    "jump": "Space",
+    "use": "KeyE,Enter",
+    "fire": "Mouse0,KeyF"
+  },
+  "volume": 0.75,
+  "shadows": true,
+  "width": 1280,
+  "height": 720,
+  "goal": "1    Materiais     •     2    Volume URP     •     3    Volume HDRP     •     Espaço    Alternar",
+  "cover": "",
+  "author": "",
+  "version": "1.0.0"
+}

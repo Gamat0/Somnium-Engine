@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Somnium">
+  <defs>
+    <linearGradient id="somnium-aurora" x1=".43" y1="0" x2=".55" y2="1">
+      <stop stop-color="#5CFCF5"/>
+      <stop offset=".29" stop-color="#5DEDF9"/>
+      <stop offset=".65" stop-color="#65ADFF"/>
+      <stop offset="1" stop-color="#747CFF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#somnium-aurora)" d="M386 103
+    C354 43 296 8 222 8
+    C132 8 42 75 42 149
+    C42 206 91 222 154 235
+    C211 246.76 257 255 257 285
+    C257 313 211 332 164 332
+    C93 332 34 291 14 231
+    C35 330 109 392 205 392
+    C293 392 370 328 370 260
+    C370 198 308 186 246 176
+    C196.4 168 152 160 152 126
+    C152 88 211 48 271 48
+    C314 48 361 69 386 103Z"/>
+  <path fill="#FAFAF6" d="M266 66 C271 94 282 105 310 110 C282 115 271 126 266 154 C261 126 250 115 222 110 C250 105 261 94 266 66Z"/>
+</svg>

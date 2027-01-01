@@ -1,0 +1,302 @@
+/* SPDX-License-Identifier: MIT */
+.studio :is(.hierarchy, .files) {
+  --b-body: var(--sn-surface, #383b40);
+  --b-bar: var(--sn-head, #44484e);
+  --b-edge: var(--sn-line, #212327);
+  --b-field: var(--sn-input, #26292d);
+  --b-select: var(--sn-active, #355d84);
+  --b-fg: var(--sn-muted, #aab0b8);
+  --b-focus: var(--sn-accent, #69aff0);
+  font-size: 12px;
+}
+.studio .hierarchy,
+.studio .files .file-area,
+.studio .files .directories {
+  background: var(--b-body);
+}
+.studio :is(.hierarchy .tree-tools, .files .file-tools) {
+  height: 27px;
+  gap: 3px;
+  background: var(--b-bar);
+  padding: 0 4px;
+  border-bottom: 1px solid var(--b-edge);
+}
+.studio :is(.tree-tools, .file-tools) .search {
+  background: var(--b-field);
+  border: 1px solid var(--b-edge);
+  height: 20px;
+  min-width: 48px;
+  gap: 3px;
+  padding: 0 3px 0 5px;
+  border-radius: 3px;
+}
+.studio :is(.tree-tools, .file-tools) .search:focus-within {
+  border-color: var(--b-focus);
+}
+.studio :is(.tree-tools, .file-tools) .search input {
+  height: 18px;
+  font-size: 11.5px;
+  min-width: 0;
+}
+.studio :is(.tree-tools, .file-tools) .search .icon {
+  width: 15px;
+  height: 16px;
+  border-radius: 2px;
+  color: var(--b-fg);
+}
+.studio :is(.tree-tools, .file-tools) .search .icon.active {
+  color: var(--b-focus);
+}
+.studio .tree-tools > .icon {
+  height: 20px;
+  width: 19px;
+}
+.studio .hierarchy .tree-row,
+.studio .files .folder-row,
+.studio .files .file-items.listing button {
+  height: 20px;
+  font-size: 12px;
+}
+.studio .tree-row .node,
+.studio .files .folder-row > button:not(.icon) {
+  font-size: 12px;
+  font-weight: 400;
+}
+.studio .tree-row .node {
+  gap: 5px;
+}
+.studio .hierarchy .tree {
+  padding-bottom: 3px;
+}
+.studio .hierarchy .scene-row {
+  height: 21px;
+  padding-left: 2px;
+  background: color-mix(in srgb, var(--b-body), black 15%);
+  border-color: var(--b-edge);
+}
+.studio .hierarchy .scene-row.selected {
+  background: var(--b-select);
+  color: white;
+}
+.studio .tree-row .gap,
+.studio .tree-row .icon {
+  height: 18px;
+  width: 15px;
+  color: var(--b-fg);
+}
+.studio .tree-row .icon:last-child {
+  margin-right: 3px;
+}
+.studio .tree-row .tree-eye {
+  width: 18px;
+  margin-left: 1px;
+}
+.studio .tree-row.scene-hidden .tree-eye {
+  color: #ffd190;
+}
+.studio .tree-row .inherited {
+  opacity: 0.52;
+}
+.studio .tree-row .power-off {
+  color: #ffc5aa;
+}
+.studio .tree-row.inactive .node {
+  opacity: 0.58;
+}
+.studio .tree-row.inactive.current .node {
+  opacity: 0.8;
+}
+.studio .tree-row .tree-guides {
+  position: relative;
+  flex-shrink: 0;
+  height: 20px;
+  background: repeating-linear-gradient(to right, transparent 0 7px, #ffffff24 7px 8px, transparent 8px 13px);
+}
+.tree-guides::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 5px;
+  border-top: 1px solid #ffffff24;
+}
+.studio .tree-row .node-rename {
+  height: 19px;
+  background: var(--b-field);
+  border-color: var(--b-focus);
+  font-size: 12px;
+}
+.studio .hierarchy .tree-row:hover,
+.studio .files .folder-row:hover,
+.studio .files .file-items button:hover {
+  background: color-mix(in srgb, var(--b-body), white 7%);
+}
+.studio .hierarchy .tree-row.current,
+.studio .files :is(.folder-row.current, .file-items button.active) {
+  background: var(--b-select);
+  color: white;
+}
+.studio .hierarchy .tree-row.drag-inside {
+  background: var(--b-select);
+}
+.studio .hierarchy .show-hidden {
+  gap: 4px;
+  font-size: 11px;
+  color: #ffcf93;
+  margin-right: 6px;
+}
+.studio .files .file-items {
+  gap: 4px 6px;
+  padding: 6px 9px;
+  background: var(--b-body);
+}
+.studio .files .file-items.listing {
+  padding: 3px 0;
+}
+.studio .files .file-items.listing .file-grid button::after {
+  content: attr(data-kind);
+  font-size: 11px;
+  color: var(--soft);
+  white-space: nowrap;
+  margin-left: auto;
+}
+.studio .files .file-items.listing .file-grid button.active::after {
+  color: #e3eeff;
+}
+.studio .files .file-items button > span:last-child,
+.studio .files .project-footer > span,
+.studio .tree-row .node > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio .files .directories {
+  border-right: 1px solid var(--b-edge);
+  padding-top: 3px;
+}
+.studio .files .folder-row.sub {
+  position: relative;
+  padding-left: 34px;
+}
+.studio .files .folder-row.sub::before {
+  content: '';
+  position: absolute;
+  left: 28px;
+  height: 20px;
+  border-left: 1px solid #ffffff24;
+}
+.studio .files .file-tools :is(.btn, select),
+.studio .files .project-footer .btn {
+  height: 20px;
+  border: 1px solid var(--b-edge);
+  background: var(--sn-button);
+  color: var(--white);
+  border-radius: 3px;
+}
+.studio .files .file-tools :is(.btn, select):hover,
+.studio .files .project-footer .btn:hover {
+  background: #616161;
+}
+.studio .hierarchy > footer,
+.studio .files .project-footer {
+  height: 22px;
+  border-top: 1px solid var(--b-edge);
+  background: color-mix(in srgb, var(--b-body), black 12%);
+  color: var(--soft);
+  font-size: 11px;
+  padding-inline: 7px;
+  gap: 4px;
+}
+.studio .files .project-footer input {
+  max-width: 15%;
+  accent-color: var(--b-focus);
+}
+.studio .files .project-footer audio {
+  min-width: 96px;
+  max-width: 22%;
+}
+dialog.resource-details {
+  width: min(94vw, 565px);
+}
+.resource-details .modal-body {
+  overflow-wrap: anywhere;
+}
+.resource-details :is(img, audio, .material-ball) {
+  display: block;
+  margin: 0 auto 16px;
+}
+.resource-details img {
+  max-width: 100%;
+  max-height: 42vh;
+  background: repeating-conic-gradient(#45484c 0 25%, #676b72 0 50%) 0 0/16px 16px;
+}
+.resource-details .material-ball {
+  width: 148px;
+}
+.resource-details :is(pre, ul) {
+  background: var(--b-field);
+  max-height: 38vh;
+  padding: 10px 18px;
+  overflow: auto;
+  border-radius: 3px;
+  list-style: none;
+  font-size: 12px;
+  user-select: text;
+}
+.resource-details ul:empty {
+  display: none;
+}
+.studio .files:not([hidden]) {
+  container: browser / inline-size;
+}
+.studio .files .directories {
+  width: min(var(--left, 184px), 32cqw);
+}
+@container browser (max-width:700px) {
+  .studio .files .crumbs {
+    display: none;
+  }
+  .studio .files .file-tools .search {
+    width: min(150px, 24cqw);
+  }
+}
+@container browser (max-width:550px) {
+  .studio .files .file-tools > select {
+    display: none;
+  }
+  .studio .files .project-footer > :is(input, svg) {
+    display: none;
+  }
+  .studio .files .project-footer > span {
+    max-width: 18%;
+  }
+}
+
+@container browser (max-width:480px) {
+  .studio .files .file-tools > i,
+  .studio .files .file-tools > [title='Pasta anterior'],
+  .studio .files .file-tools > [title='Próxima pasta'] {
+    display: none;
+  }
+  .studio .files .file-tools > .btn {
+    font-size: 0;
+    gap: 0;
+    padding: 0 4px;
+  }
+  .studio .files .file-tools .search {
+    flex: 1;
+  }
+  .studio .files .project-footer {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .studio .files .directories {
+    width: min(106px, 38cqw);
+  }
+  .studio .files .folder-row.sub {
+    padding-left: 14px;
+  }
+  .studio .files .folder-row.sub::before {
+    left: 8px;
+  }
+}

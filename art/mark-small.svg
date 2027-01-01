@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Somnium">
+  <defs>
+    <linearGradient id="somnium-micro" x1=".44" y1="0" x2=".56" y2="1">
+      <stop stop-color="#5CFCF5"/>
+      <stop offset=".35" stop-color="#60E8FC"/>
+      <stop offset="1" stop-color="#8290FF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#somnium-micro)" d="M390 103
+    C359 42 298 6 220 6 C128 6 36 71 36 145
+    C36 218 101 230 160 242 C207 251.56 250 260 250 285
+    C250 309 210 326 163 326 C91 326 42 293 10 235
+    C29 332 104 394 203 394 C299 394 375 330 375 262
+    C375 199 306 184 241 174 C189 166 144 153 144 119
+    C144 84 205 45 270 45 C317 45 358 65 390 103Z"/>
+  <path fill="#FFFFFF" d="M266 62 Q276 100 322 112 Q276 124 266 162 Q256 124 210 112 Q256 100 266 62Z"/>
+</svg>

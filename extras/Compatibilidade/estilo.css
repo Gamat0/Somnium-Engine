@@ -1,0 +1,421 @@
+/* SPDX-License-Identifier: MIT */
+:root {
+  color-scheme: dark;
+  font:
+    14px/1.45 'Segoe UI',
+    system-ui,
+    sans-serif;
+  background: #16181c;
+  color: #dce2ed;
+  --panel: #25282e;
+  --bar: #30343c;
+  --line: #141519;
+  --faint: #abb5c3;
+  --blue: #8accff;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+header,
+footer,
+.brand,
+.actions,
+.title,
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  padding: 13px 20px;
+  background: #1f2228;
+  border-bottom: 1px solid #0e0f10;
+}
+.brand {
+  padding-right: 20px;
+  border-right: 1px solid #434854;
+}
+.brand b {
+  font-size: 16px;
+  line-height: 1.1;
+}
+.brand small {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  display: block;
+  color: #9bbad6;
+}
+h1 {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 500;
+  margin-left: 10px;
+}
+h2 {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 12px;
+}
+.spacer {
+  flex: 1;
+}
+.actions {
+  padding: 11px 1px;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+button,
+input,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+button,
+input {
+  background: #383d46;
+  border: 1px solid #515965;
+  border-radius: 4px;
+  padding: 6px 12px;
+}
+button {
+  cursor: pointer;
+  font-size: 13px;
+}
+button:hover:enabled {
+  background: #485466;
+  border-color: #738398;
+}
+button.primary {
+  font-weight: 600;
+  background: #23669f;
+  border-color: #3881bb;
+  color: white;
+}
+button.primary:hover:enabled {
+  background: #337ab5;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button.light {
+  background: #293b4b;
+  color: #bde1ff;
+  border-color: #42607c;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.work {
+  display: grid;
+  grid-template-columns: clamp(158px, 16vw, 246px) repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  flex: auto;
+}
+aside,
+.editor,
+.console {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+aside,
+.editor {
+  display: flex;
+  flex-direction: column;
+}
+aside h2,
+.title {
+  background: var(--bar);
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  min-height: 44px;
+}
+#total,
+#flag {
+  color: #a9cde7;
+  font-size: 12px;
+  margin-left: auto;
+}
+#list {
+  flex: auto;
+  overflow: auto;
+  max-height: 50vh;
+  min-height: 115px;
+}
+#list button {
+  display: flex;
+  text-align: left;
+  background: none;
+  gap: 9px;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  align-items: center;
+}
+#list button:hover {
+  background: #303843;
+}
+#list span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#list b {
+  color: #a6d5af;
+  font:
+    600 12px Consolas,
+    monospace;
+}
+#list button[aria-pressed='true'] {
+  background: #254c70;
+  border-color: #4776a1;
+  color: white;
+}
+aside p {
+  font-size: 12px;
+  color: var(--faint);
+  padding: 14px;
+  line-height: 1.6;
+}
+#remove {
+  margin: 0 10px 10px;
+}
+.title label {
+  margin-left: auto;
+  min-width: 0;
+}
+#name {
+  font-size: 13px;
+  width: 100%;
+  background: #1f2227;
+  padding: 3px 7px;
+  max-width: 21ch;
+}
+textarea {
+  flex: 1;
+  display: block;
+  resize: none;
+  width: 100%;
+  min-height: 46vh;
+  padding: 16px;
+  border: 0;
+  background: #20232a;
+  font:
+    14px/1.7 Consolas,
+    'Cascadia Mono',
+    monospace;
+  tab-size: 4;
+  white-space: pre;
+}
+#converted {
+  background: #1b2127;
+  color: #b5e0d5;
+}
+textarea::placeholder {
+  color: #95a4b9;
+}
+.console {
+  margin-top: 5px;
+}
+.console > .title {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.title output {
+  color: #c7d0dd;
+  font-size: 13px;
+  padding-left: 12px;
+}
+output[data-state='ok'] {
+  color: #8de0ba;
+}
+output[data-state='error'] {
+  color: #ffb3ac;
+}
+#messages {
+  min-height: 115px;
+  height: 17vh;
+  overflow: auto;
+}
+#messages p,
+#messages button {
+  display: block;
+  padding: 8px 14px;
+  text-align: left;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #b4c0d1;
+}
+#messages p:nth-child(even),
+#messages button:nth-child(even) {
+  background: #21242a;
+}
+#messages button.error {
+  color: #ffafa7;
+}
+#messages button.warning {
+  color: #edc379;
+}
+#messages button:hover {
+  background: #354860;
+}
+footer {
+  color: var(--faint);
+  font-size: 12px;
+  padding: 7px 3px;
+}
+footer button {
+  font-size: 12px;
+  color: var(--blue);
+  border: 0;
+  background: none;
+}
+dialog {
+  max-width: min(92vw, 750px);
+  background: #292e36;
+  color: #e2e8f2;
+  border: 1px solid #4b5260;
+  border-radius: 6px;
+  padding: 23px;
+  max-height: 85vh;
+}
+dialog::backdrop {
+  background: #080b10ae;
+}
+dialog form {
+  float: right;
+  position: sticky;
+  top: 0;
+}
+dialog p,
+dialog pre {
+  font-size: 14px;
+  color: #cdd6e4;
+  line-height: 1.65;
+  margin: 14px 0;
+}
+dialog h2 {
+  font-size: 18px;
+}
+dialog pre {
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+body.drag {
+  outline: 3px dashed var(--blue);
+  outline-offset: -6px;
+}
+@media (max-width: 920px) {
+  .work {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  aside {
+    grid-column: 1/-1;
+    flex-direction: row;
+    align-items: center;
+  }
+  aside p {
+    display: none;
+  }
+  aside h2 {
+    display: none;
+  }
+  #list {
+    display: flex;
+    min-height: 0;
+    overflow-x: auto;
+  }
+  #list button {
+    width: auto;
+    max-width: 205px;
+  }
+  #remove {
+    margin: 5px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 690px) {
+  header {
+    padding: 9px;
+  }
+  .brand {
+    border: 0;
+    padding-right: 0;
+  }
+  .brand div {
+    display: none;
+  }
+  h1 {
+    margin: 0;
+    font-size: 15px;
+  }
+  main {
+    padding: 0 6px;
+  }
+  .spacer {
+    display: none;
+  }
+  .work {
+    display: flex;
+    flex-direction: column;
+  }
+  textarea {
+    min-height: 235px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .actions button {
+    padding: 6px 8px;
+  }
+  .console > .title {
+    justify-content: space-between;
+  }
+  .title output {
+    width: 100%;
+    order: 3;
+    padding: 0;
+  }
+  #messages {
+    height: 200px;
+  }
+  footer {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  dialog {
+    padding: 14px;
+  }
+  dialog h2 {
+    font-size: 15px;
+    white-space: normal;
+  }
+}

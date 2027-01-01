@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <radialGradient id="sky" r=".78">
+      <stop stop-color="#204f62"/><stop offset="1" stop-color="#11212f"/>
+    </radialGradient>
+    <linearGradient id="glass" x2=".75" y2="1">
+      <stop stop-color="#b4f9ff" stop-opacity=".75"/><stop offset="1" stop-color="#47e5d5" stop-opacity=".14"/>
+    </linearGradient>
+    <pattern id="grid" x="0" y="0" width="32" height="30" patternUnits="userSpaceOnUse">
+      <circle r="1.15" cx="16" cy="15" fill="#88edff" opacity=".38"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <g fill="none" stroke="#68cee0" stroke-width="1.5" stroke-linejoin="round">
+    <path opacity=".4" stroke-dasharray="4 7" d="M320 35V320M120 180H518M320 58L138 149 M320 58L502 149 M320 301L138 210 M320 301L502 210"/>
+    <path d="M202 222L320 163L438 222L320 281Z" fill="#14384e"/>
+    <path d="M202 180L320 121L438 180L320 239Z" fill="url(#glass)"/>
+    <path d="M202 138L320 79L438 138L320 197Z" fill="url(#glass)" stroke="#c8ffff" stroke-width="3"/>
+    <path d="M253 139L301 128L317 138L337 118L389 138L320 173Z" fill="#a1f9ed" stroke="none"/>
+    <ellipse cx="297" cy="116" rx="13" ry="6.5" fill="#f1ffff" stroke="none"/>
+    <path d="M202 138V222M320 197V281M438 138V222" stroke-dasharray="4 7"/>
+  </g>
+  <g fill="#f0ffff">
+    <circle cx="202" cy="138" r="5"/><circle cx="320" cy="197" r="5"/>
+    <circle cx="438" cy="138" r="5"/><circle cx="320" cy="79" r="5"/>
+  </g>
+</svg>

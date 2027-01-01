@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: MIT
+import assert from 'node:assert/strict'
+import { browser, file, watch, shot } from './browser.mjs'
+
+const b = await browser()
+try {
+  const pg = await b.newPage({ viewport: { width: 1366, height: 768 } })
+  const check = watch(pg)
+  const button = (name) => pg.getByRole('button', { name, exact: true }).first()
+  const click = (name) => button(name).click()
+  const key = (k) => pg.keyboard.press(k)
+  const field = (name) => pg.getByLabel(name, { exact: true })
+  const fill = async (name, n, i = 0) => {
+    const el = field(name).nth(i)
+    await el.fill(String(n))
+    await el.blur()
+  }
+  const value = async (name, i = 0) => Number(await field(name).nth(i).inputValue())
+  const close = (a, b) => assert.ok(Math.abs(a - b) < 0.01, a + ' ≠ ' + b)
+  const lane = pg.locator('.tl-current .tl-lane')
+  const frames = field('Tempo do quadro')
+  const drag = async (index, ratio, dy = 0, cancel = false) => {
+    const box = await lane.boundingBox()
+    const marker = await lane.locator('[data-frame]').nth(index).boundingBox()
+    const y = marker.y + marker.height / 2
+    await pg.mouse.move(marker.x + marker.width / 2, y)
+    await pg.mouse.down()
+    await pg.mouse.move(box.x + ratio * box.width, y + dy, { steps: 8 })
+    if (cancel) await key('Escape')
+    await pg.mouse.up()
+  }
+
+  await pg.goto(file('dist/index.html'))
+  await click('Novo projeto')
+  await click('Criar projeto')
+  await click('Adicionar objeto (Ctrl + Shift + A)')
+  await pg.getByRole('dialog').getByRole('button', { name: 'Jogador', exact: true }).click()
+  await pg.locator('.dock>header').getByRole('button', { name: 'Animação' }).click()
+  await click('Criar animação em Jogador')
+  await click('Quadro-chave')
+  await field('Tempo').press('End')
+  await click('Quadro-chave')
+  assert.equal(await frames.count(), 2)
+  await fill('Valor da propriedade', 0)
+  await fill('Valor da propriedade', 6, 1)
+  await drag(1, 0.75)
+  close(await value('Tempo do quadro', 1), 1.5)
+  await key('Control+z')
+  close(await value('Tempo do quadro', 1), 2)
+  await key('Control+y')
+  close(await value('Tempo do quadro', 1), 1.5)
+  await drag(1, 0.4, 0, true)
+  close(await value('Tempo do quadro', 1), 1.5)
+  await drag(1, 0)
+  close(await value('Tempo do quadro', 1), 1.5)
+
+  await button('Ir ao quadro 2').dblclick()
+  assert.equal(await value('Valor da propriedade', 1), 6)
+  await key('Control+c')
+  await field('Tempo').press('End')
+  await key('Control+v')
+  assert.equal(await frames.count(), 3)
+  assert.equal(await value('Valor da propriedade', 2), 6)
+  await click('Ir ao quadro 1')
+  await key('Control+d')
+  assert.equal(await frames.count(), 4)
+  await key('Delete')
+  assert.equal(await frames.count(), 3)
+  await click('Duplicar quadro')
+  assert.equal(await frames.count(), 4)
+  await pg.getByRole('button', { name: 'Remover quadro', exact: true }).nth(1).click()
+  assert.equal(await frames.count(), 3)
+
+  const sampled = async () => Number((await pg.locator('.tl-current output').textContent()).replace(',', '.'))
+  for (const [type, n] of [
+    ['linear', 1.5],
+    ['step', 0],
+    ['smooth', 0.9375],
+  ]) {
+    await field('Interpolação do quadro').first().selectOption(type)
+    await fill('Tempo atual', 0.375)
+    close(await sampled(), n)
+  }
+  await field('Propriedade da animação').selectOption('y')
+  const area = await lane.boundingBox()
+  await lane.dblclick({ position: { x: area.width * 0.4, y: 15 } })
+  close(await value('Tempo do quadro'), 0.8)
+  await fill('Valor da propriedade', 2)
+  await field('Tempo').press('Home')
+  await click('Quadro-chave')
+  await field('Tempo').press('End')
+  await click('Quadro-chave')
+  assert.equal(await pg.locator('.tl-lane').count(), 2)
+  assert.equal(await frames.count(), 3)
+  await click('Quadro anterior')
+  close(await value('Tempo atual'), 0.8)
+  await click('Próximo quadro')
+  close(await value('Tempo atual'), 2)
+  await shot(pg, 'animation')
+  await field('Propriedade da animação').selectOption('x')
+  await click('Curvas')
+  await drag(0, 0, -20)
+  assert.ok((await value('Valor da propriedade')) > 1)
+  await key('Control+z')
+  assert.equal(await value('Valor da propriedade'), 0)
+  await click('Ir ao quadro 2')
+  await click('Aumentar zoom')
+  assert.ok((await lane.boundingBox()).width > area.width * 1.9)
+  await click('Ajustar animação à janela')
+  await click('Ampliar painel inferior')
+  await shot(pg, 'animation-curves')
+  await click('Restaurar painel inferior')
+  await click('Trilhas')
+  await click('Voltar ao estado original')
+
+  // Sem repetição, a ida e volta termina no início. Só a ida termina no fim.
+  await click('Repetir animação')
+  await click('Ida e volta na animação')
+  for (const final of [0, 2]) {
+    await click('Reproduzir prévia')
+    await button('Pausar prévia').waitFor()
+    await button('Reproduzir prévia').waitFor()
+    close(await value('Tempo atual'), final)
+    await click('Ida e volta na animação')
+  }
+  await click('Voltar ao estado original')
+  assert.equal(await pg.locator('.tl-playhead').count(), 0)
+  assert.equal(await field('Nome do objeto').inputValue(), 'Jogador')
+  check()
+  console.log('Animação, trilhas, arraste, histórico, curvas, quadro copiado, zoom e ida e volta OK')
+} finally {
+  await b.close()
+}

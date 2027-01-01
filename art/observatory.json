@@ -1,0 +1,3226 @@
+{
+  "materials": [
+    {
+      "id": "7f8142a022a14b8dba7f4f3fc61267f1",
+      "name": "Ardósia",
+      "color": "#2e4f7a",
+      "emission": "#000000",
+      "roughness": 0.53,
+      "metalness": 0.13,
+      "opacity": 1,
+      "asset": "",
+      "unlit": false,
+      "tile": 1
+    },
+    {
+      "id": "7c6fdb9cac764e48874e291e4e0f9ca9",
+      "name": "Calcário",
+      "color": "#d4d4c2",
+      "emission": "#000000",
+      "roughness": 0.53,
+      "metalness": 0,
+      "opacity": 1,
+      "asset": "",
+      "unlit": false,
+      "tile": 1
+    },
+    {
+      "id": "2cf25914543843a6a79e877998e217b5",
+      "name": "Cobre",
+      "color": "#ff7a1d",
+      "emission": "#000000",
+      "roughness": 0.53,
+      "metalness": 0.32,
+      "opacity": 1,
+      "asset": "",
+      "unlit": false,
+      "tile": 1
+    },
+    {
+      "id": "f162ca351a194d5393bdd60957619cc8",
+      "name": "Safira",
+      "color": "#0babc7",
+      "emission": "#000000",
+      "roughness": 0.53,
+      "metalness": 0.12,
+      "opacity": 1,
+      "asset": "",
+      "unlit": false,
+      "tile": 1
+    }
+  ],
+  "translations": {
+    "locales": [
+      "pt-BR"
+    ],
+    "rows": []
+  },
+  "scripts": [
+    {
+      "id": "c2c937427b38440c8b5c9e9ebee0cc1a",
+      "name": "MovimentoOrbital.cs",
+      "code": "// SPDX-License-Identifier: MIT\nusing Somnium;\n\n// O teste preserva Unicode e a palavra MonoBehaviour neste comentário.\npublic class MovimentoOrbital : SomniumBehaviour\n{\n    public GameObject alvo;\n    [SerializeField] float velocidade = 12;\n    public string legenda = \"UnityEngine.MonoBehaviour\";\n\n    public void Definir(float valor) => velocidade = valor;\n\n    void Update()\n    {\n        if (alvo != null) transform.Rotate(0, velocidade * Time.deltaTime, 0);\n    }\n}\n"
+    },
+    {
+      "id": "0a8d5c786ad34feeb65aeaa9fb23442f",
+      "name": "Vagalume.cs",
+      "code": "// SPDX-License-Identifier: MIT\nusing Somnium;\n\n// Voe entre as oito luzes com A e D ou as setas. Espaço dá um impulso.\npublic class Vagalume : SomniumBehaviour\n{\n    [SerializeField] float velocidade = 4;\n    [SerializeField] float impulso = 8;\n    Rigidbody2D corpo;\n    SpriteRenderer estrela;\n    Vector2 inicio;\n    int luzes;\n\n    void Start()\n    {\n        corpo = GetComponent<Rigidbody2D>();\n        estrela = GetComponent<SpriteRenderer>();\n        inicio = corpo.position;\n    }\n\n    void Update()\n    {\n        if (luzes == 8) return;\n        float lado = Input.GetAxisRaw(\"Horizontal\");\n        if (lado != 0) estrela.flipX = lado < 0;\n        var v = corpo.linearVelocity;\n        v.x = velocidade * lado;\n        bool voar = Input.GetKeyDown(KeyCode.Space);\n        if (voar) v.y = 0;\n        corpo.linearVelocity = v;\n        if (voar) corpo.AddForce(Vector2.up * impulso, ForceMode2D.Impulse);\n\n        if (corpo.position.y < -4.5f || Mathf.Abs(corpo.position.x) > 7 || corpo.position.y > 4.5f)\n        {\n            corpo.MovePosition(inicio);\n            corpo.linearVelocity = Vector2.zero;\n        }\n    }\n\n    void OnTriggerEnter2D(Collider2D outra)\n    {\n        outra.gameObject.SetActive(false);\n        luzes++;\n        estrela.color = Color.Lerp(Color.white, new Color(1, .62f, .18f), luzes / 8f);\n        if (luzes == 8)\n        {\n            corpo.gravityScale = 0;\n            corpo.linearVelocity = Vector2.zero;\n            corpo.MovePosition(Vector2.zero);\n            transform.localScale = new Vector3(3, 3, 1);\n            Debug.Log(\"As oito luzes voltaram a brilhar!\");\n        }\n    }\n}\n"
+    }
+  ],
+  "format": 1,
+  "id": "83941318-fc3c-4f90-8a5a-24e287c9a405",
+  "name": "Observatório e Vagalumes",
+  "updated": 1798533453187,
+  "template": "space",
+  "scenes": [
+    {
+      "id": "f3a8661f91d34a1491dea1c99d445f3c",
+      "name": "Observatório",
+      "mode": "3D",
+      "background": "#94adc9",
+      "ambient": "#b8cfff",
+      "power": 1.65,
+      "fog": 0,
+      "gravity": -9.81,
+      "camera": "abbdc83818614c40822866a2b1ed623c",
+      "entities": [
+        {
+          "renderLayer": 0,
+          "id": "9cb36c22536d431da5a660f4e9a6878a",
+          "name": "Degrau 2",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.64,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            3,
+            0.12,
+            3
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "6f708faabb8d48d88811110cabcdf400",
+          "name": "Geometria · Degrau 2",
+          "tag": "",
+          "parent": "9cb36c22536d431da5a660f4e9a6878a",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "abbdc83818614c40822866a2b1ed623c",
+          "name": "Olhar",
+          "tag": "MainCamera",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -7.3,
+            7.5,
+            14
+          ],
+          "rotation": [
+            -21.90904,
+            -27.538828,
+            4.601177e-7
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "",
+          "camera": {
+            "cullingMask": 65535,
+            "projection": "perspective",
+            "size": 10,
+            "fov": 40,
+            "follow": "",
+            "offset": [
+              0,
+              0,
+              20
+            ],
+            "smoothing": 7
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "0c0352a305194d12922c787163fa9ffc",
+          "name": "Praça",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            -0.27,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            11,
+            0.54,
+            9
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "box",
+            "type": "static",
+            "size": [
+              0.99999994,
+              0.99999994,
+              1.0000001
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "a4a984afc019468bbf9acc5355f89486",
+          "name": "Degrau 1",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.42000002,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            3.8,
+            0.12,
+            3.8
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "70d485f5ee1247c9bfd79c9bf57e2602",
+          "name": "Geometria · Degrau 1",
+          "tag": "",
+          "parent": "a4a984afc019468bbf9acc5355f89486",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "96ab369c74c84faf9a5ff3629a69a93b",
+          "name": "Espelho",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.059,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            7,
+            0.057,
+            7
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "fadf15b0ceff43bdb94da577c88d5713",
+          "name": "Geometria · Espelho",
+          "tag": "",
+          "parent": "96ab369c74c84faf9a5ff3629a69a93b",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#0babc7",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.12,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "f162ca351a194d5393bdd60957619cc8",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "60b15c8307664efe8791e42c52a2d1bb",
+          "name": "Sol da tarde",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            -44,
+            -31.999998,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "",
+          "light": {
+            "type": "sun",
+            "aimFromRotation": true,
+            "color": "#ffe6c2",
+            "power": 1.65,
+            "range": 10,
+            "shadows": true
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "10de74a2242b4515890fcfddd60f44f3",
+          "name": "Degrau 0",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.2,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            4.6,
+            0.12,
+            4.6
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "4499ec47a3c5473e8b939c4ce88db1f4",
+          "name": "Geometria · Degrau 0",
+          "tag": "",
+          "parent": "10de74a2242b4515890fcfddd60f44f3",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "renderLayer": 3,
+          "components": [
+            {
+              "id": "7f314f11d3c440a58252e9080258e2af",
+              "script": "c2c937427b38440c8b5c9e9ebee0cc1a",
+              "enabled": true,
+              "values": {
+                "alvo": "0c0352a305194d12922c787163fa9ffc",
+                "velocidade": 75,
+                "legenda": "UnityEngine.MonoBehaviour"
+              }
+            }
+          ],
+          "id": "0ac8f2476f96479b82215a5e47d6352a",
+          "name": "Planeta",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            2,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2.35,
+            2.35,
+            2.35
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#ff7a1d",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.32,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "2cf25914543843a6a79e877998e217b5",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "dynamic",
+            "size": [
+              1,
+              1,
+              1
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 3.25,
+            "gravity": 1,
+            "bounce": 0,
+            "drag": 0,
+            "locks": 0,
+            "sensor": false,
+            "layer": 8,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "2d8d1fbb8b404bf48f891dae3976109e",
+            "source": "03244fff939c468c9b2ecce1faad18ce"
+          },
+          "renderLayer": 0,
+          "id": "2d8d1fbb8b404bf48f891dae3976109e",
+          "name": "Marco 6",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            3.8535078,
+            0,
+            -2.1333961
+          ],
+          "rotation": [
+            0,
+            -56.14986,
+            0
+          ],
+          "scale": [
+            1,
+            0.81,
+            1
+          ],
+          "prefab": "c046839fe54745d2bf9b7c9f869a705b"
+        },
+        {
+          "prefabLink": {
+            "root": "2d8d1fbb8b404bf48f891dae3976109e",
+            "source": "85c4dfa3e40340629f9e4c7e7889fb39"
+          },
+          "renderLayer": 0,
+          "id": "a2e6c2a8cd454479b8d86d0ae0f8b810",
+          "name": "Coroa",
+          "tag": "",
+          "parent": "2d8d1fbb8b404bf48f891dae3976109e",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            2.83,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.27,
+            0.95
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "2d8d1fbb8b404bf48f891dae3976109e",
+            "source": "ae885c5dd6384285899c4c58b8ccbaca"
+          },
+          "renderLayer": 0,
+          "id": "6fcca96133ac459fabce7061e3c0c9c2",
+          "name": "Base",
+          "tag": "",
+          "parent": "2d8d1fbb8b404bf48f891dae3976109e",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.17,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.99,
+            0.34,
+            0.99
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "2d8d1fbb8b404bf48f891dae3976109e",
+            "source": "71c99cc9bdaa49239facd977ea7cfe90"
+          },
+          "renderLayer": 0,
+          "id": "d75665d14a124194a30878cbb2e2a826",
+          "name": "Foco",
+          "tag": "",
+          "parent": "2d8d1fbb8b404bf48f891dae3976109e",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            3.24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.67,
+            0.67,
+            0.67
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#ff7a1d",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.32,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "2cf25914543843a6a79e877998e217b5",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "2d8d1fbb8b404bf48f891dae3976109e",
+            "source": "2fa154c2a90743ee8950a18e5e4afc96"
+          },
+          "renderLayer": 0,
+          "id": "9b00333fc03b460b9e8812214276e76a",
+          "name": "Eixo",
+          "tag": "",
+          "parent": "2d8d1fbb8b404bf48f891dae3976109e",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.56,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.57,
+            1.22,
+            0.57
+          ],
+          "prefab": ""
+        },
+        {
+          "prefabLink": {
+            "root": "2d8d1fbb8b404bf48f891dae3976109e",
+            "source": "411fe671e9ff4083b90c1ec94a123183"
+          },
+          "renderLayer": 0,
+          "id": "a3a91e2477834a288e44127cccb2e76d",
+          "name": "Geometria · Eixo",
+          "tag": "",
+          "parent": "9b00333fc03b460b9e8812214276e76a",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "02f714cceadc430d819471070bf8a0bb",
+            "source": "03244fff939c468c9b2ecce1faad18ce"
+          },
+          "renderLayer": 0,
+          "id": "02f714cceadc430d819471070bf8a0bb",
+          "name": "Marco 7",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            4.616449,
+            0,
+            -0.38539642
+          ],
+          "rotation": [
+            0,
+            -84.2248,
+            0
+          ],
+          "scale": [
+            1,
+            0.71500003,
+            1
+          ],
+          "prefab": "c046839fe54745d2bf9b7c9f869a705b"
+        },
+        {
+          "prefabLink": {
+            "root": "02f714cceadc430d819471070bf8a0bb",
+            "source": "85c4dfa3e40340629f9e4c7e7889fb39"
+          },
+          "renderLayer": 0,
+          "id": "b51620ef001a4063bec8f723056bcae6",
+          "name": "Coroa",
+          "tag": "",
+          "parent": "02f714cceadc430d819471070bf8a0bb",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            2.83,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.27,
+            0.95
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "02f714cceadc430d819471070bf8a0bb",
+            "source": "ae885c5dd6384285899c4c58b8ccbaca"
+          },
+          "renderLayer": 0,
+          "id": "ef57456a5a0d45b2a47483a334bc5243",
+          "name": "Base",
+          "tag": "",
+          "parent": "02f714cceadc430d819471070bf8a0bb",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.17,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.99,
+            0.34,
+            0.99
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "02f714cceadc430d819471070bf8a0bb",
+            "source": "71c99cc9bdaa49239facd977ea7cfe90"
+          },
+          "renderLayer": 0,
+          "id": "250a8ce92aaa4bc0915809c28e3e304d",
+          "name": "Foco",
+          "tag": "",
+          "parent": "02f714cceadc430d819471070bf8a0bb",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            3.24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.67,
+            0.67,
+            0.67
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#ff7a1d",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.32,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "2cf25914543843a6a79e877998e217b5",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "02f714cceadc430d819471070bf8a0bb",
+            "source": "2fa154c2a90743ee8950a18e5e4afc96"
+          },
+          "renderLayer": 0,
+          "id": "aa464d6227414b7ab16113a92116e0e1",
+          "name": "Eixo",
+          "tag": "",
+          "parent": "02f714cceadc430d819471070bf8a0bb",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.56,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.57,
+            1.22,
+            0.57
+          ],
+          "prefab": ""
+        },
+        {
+          "prefabLink": {
+            "root": "02f714cceadc430d819471070bf8a0bb",
+            "source": "411fe671e9ff4083b90c1ec94a123183"
+          },
+          "renderLayer": 0,
+          "id": "8d0aded4d325480d8ce070cc9a4ac380",
+          "name": "Geometria · Eixo",
+          "tag": "",
+          "parent": "aa464d6227414b7ab16113a92116e0e1",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+            "source": "03244fff939c468c9b2ecce1faad18ce"
+          },
+          "renderLayer": 0,
+          "id": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+          "name": "Marco 2",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -3.8535078,
+            0,
+            -2.1333961
+          ],
+          "rotation": [
+            0,
+            56.14986,
+            0
+          ],
+          "scale": [
+            1,
+            0.81,
+            1
+          ],
+          "prefab": "c046839fe54745d2bf9b7c9f869a705b"
+        },
+        {
+          "prefabLink": {
+            "root": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+            "source": "85c4dfa3e40340629f9e4c7e7889fb39"
+          },
+          "renderLayer": 0,
+          "id": "cdae6757d9f845f9ad7a52eeab1d9433",
+          "name": "Coroa",
+          "tag": "",
+          "parent": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            2.83,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.27,
+            0.95
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+            "source": "ae885c5dd6384285899c4c58b8ccbaca"
+          },
+          "renderLayer": 0,
+          "id": "55dbf436d63444caacb9e9e08943dba7",
+          "name": "Base",
+          "tag": "",
+          "parent": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.17,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.99,
+            0.34,
+            0.99
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+            "source": "71c99cc9bdaa49239facd977ea7cfe90"
+          },
+          "renderLayer": 0,
+          "id": "444cb7903ed540f88cd2275e635d7d52",
+          "name": "Foco",
+          "tag": "",
+          "parent": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            3.24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.67,
+            0.67,
+            0.67
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#ff7a1d",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.32,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "2cf25914543843a6a79e877998e217b5",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+            "source": "2fa154c2a90743ee8950a18e5e4afc96"
+          },
+          "renderLayer": 0,
+          "id": "114f6933e28445d99ec16ce42b2926ea",
+          "name": "Eixo",
+          "tag": "",
+          "parent": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.56,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.57,
+            1.22,
+            0.57
+          ],
+          "prefab": ""
+        },
+        {
+          "prefabLink": {
+            "root": "c22d1b527fc14ba9b1275cd4cfc3cf9d",
+            "source": "411fe671e9ff4083b90c1ec94a123183"
+          },
+          "renderLayer": 0,
+          "id": "a3bc69a3686e4c88a70513f71db5930b",
+          "name": "Geometria · Eixo",
+          "tag": "",
+          "parent": "114f6933e28445d99ec16ce42b2926ea",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "f344d37f797d4975988715de55e67969",
+            "source": "03244fff939c468c9b2ecce1faad18ce"
+          },
+          "renderLayer": 0,
+          "id": "f344d37f797d4975988715de55e67969",
+          "name": "Marco 3",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -2.1837041,
+            0,
+            -3.3793347
+          ],
+          "rotation": [
+            0,
+            28.07493,
+            0
+          ],
+          "scale": [
+            1,
+            0.905,
+            1
+          ],
+          "prefab": "c046839fe54745d2bf9b7c9f869a705b"
+        },
+        {
+          "prefabLink": {
+            "root": "f344d37f797d4975988715de55e67969",
+            "source": "85c4dfa3e40340629f9e4c7e7889fb39"
+          },
+          "renderLayer": 0,
+          "id": "dd2550ba103d4489a576a5839d0b5348",
+          "name": "Coroa",
+          "tag": "",
+          "parent": "f344d37f797d4975988715de55e67969",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            2.83,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.27,
+            0.95
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "f344d37f797d4975988715de55e67969",
+            "source": "ae885c5dd6384285899c4c58b8ccbaca"
+          },
+          "renderLayer": 0,
+          "id": "acb6a9df6e094e1ca7419784bf76554e",
+          "name": "Base",
+          "tag": "",
+          "parent": "f344d37f797d4975988715de55e67969",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.17,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.99,
+            0.34,
+            0.99
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "f344d37f797d4975988715de55e67969",
+            "source": "71c99cc9bdaa49239facd977ea7cfe90"
+          },
+          "renderLayer": 0,
+          "id": "4281927c45a04582af81fae9fe0dc358",
+          "name": "Foco",
+          "tag": "",
+          "parent": "f344d37f797d4975988715de55e67969",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            3.24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.67,
+            0.67,
+            0.67
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#ff7a1d",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.32,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "2cf25914543843a6a79e877998e217b5",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "f344d37f797d4975988715de55e67969",
+            "source": "2fa154c2a90743ee8950a18e5e4afc96"
+          },
+          "renderLayer": 0,
+          "id": "712c878093be4bbf9ffea7bd78d3b9cc",
+          "name": "Eixo",
+          "tag": "",
+          "parent": "f344d37f797d4975988715de55e67969",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.56,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.57,
+            1.22,
+            0.57
+          ],
+          "prefab": ""
+        },
+        {
+          "prefabLink": {
+            "root": "f344d37f797d4975988715de55e67969",
+            "source": "411fe671e9ff4083b90c1ec94a123183"
+          },
+          "renderLayer": 0,
+          "id": "9497a8a2dfe44f8caa01f9d50e3fd061",
+          "name": "Geometria · Eixo",
+          "tag": "",
+          "parent": "712c878093be4bbf9ffea7bd78d3b9cc",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "d7185ac59a9d4596a5df7b8e58aa8e24",
+            "source": "03244fff939c468c9b2ecce1faad18ce"
+          },
+          "renderLayer": 0,
+          "id": "d7185ac59a9d4596a5df7b8e58aa8e24",
+          "name": "Marco 1",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -4.616449,
+            0,
+            -0.38539642
+          ],
+          "rotation": [
+            0,
+            84.2248,
+            0
+          ],
+          "scale": [
+            1,
+            0.71500003,
+            1
+          ],
+          "prefab": "c046839fe54745d2bf9b7c9f869a705b"
+        },
+        {
+          "prefabLink": {
+            "root": "d7185ac59a9d4596a5df7b8e58aa8e24",
+            "source": "85c4dfa3e40340629f9e4c7e7889fb39"
+          },
+          "renderLayer": 0,
+          "id": "00bf13e5f8cd43f0b5dec37c9aa52fff",
+          "name": "Coroa",
+          "tag": "",
+          "parent": "d7185ac59a9d4596a5df7b8e58aa8e24",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            2.83,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.27,
+            0.95
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "d7185ac59a9d4596a5df7b8e58aa8e24",
+            "source": "ae885c5dd6384285899c4c58b8ccbaca"
+          },
+          "renderLayer": 0,
+          "id": "a05fad48e918462fa5c82b2c374cf7e0",
+          "name": "Base",
+          "tag": "",
+          "parent": "d7185ac59a9d4596a5df7b8e58aa8e24",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.17,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.99,
+            0.34,
+            0.99
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "d7185ac59a9d4596a5df7b8e58aa8e24",
+            "source": "71c99cc9bdaa49239facd977ea7cfe90"
+          },
+          "renderLayer": 0,
+          "id": "3c5738c7dede4b758bcfb0ede69631a5",
+          "name": "Foco",
+          "tag": "",
+          "parent": "d7185ac59a9d4596a5df7b8e58aa8e24",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            3.24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.67,
+            0.67,
+            0.67
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#ff7a1d",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.32,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "2cf25914543843a6a79e877998e217b5",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "d7185ac59a9d4596a5df7b8e58aa8e24",
+            "source": "2fa154c2a90743ee8950a18e5e4afc96"
+          },
+          "renderLayer": 0,
+          "id": "d23658b09f734e3c8a2898048ec9bcf3",
+          "name": "Eixo",
+          "tag": "",
+          "parent": "d7185ac59a9d4596a5df7b8e58aa8e24",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.56,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.57,
+            1.22,
+            0.57
+          ],
+          "prefab": ""
+        },
+        {
+          "prefabLink": {
+            "root": "d7185ac59a9d4596a5df7b8e58aa8e24",
+            "source": "411fe671e9ff4083b90c1ec94a123183"
+          },
+          "renderLayer": 0,
+          "id": "032541512f014c25bfe2c47138633dc1",
+          "name": "Geometria · Eixo",
+          "tag": "",
+          "parent": "d23658b09f734e3c8a2898048ec9bcf3",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "2dc3164266e34f3f8e9f904013fb2995",
+            "source": "03244fff939c468c9b2ecce1faad18ce"
+          },
+          "renderLayer": 0,
+          "id": "2dc3164266e34f3f8e9f904013fb2995",
+          "name": "Marco 5",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            2.1837041,
+            0,
+            -3.3793347
+          ],
+          "rotation": [
+            0,
+            -28.07493,
+            0
+          ],
+          "scale": [
+            1,
+            0.905,
+            1
+          ],
+          "prefab": "c046839fe54745d2bf9b7c9f869a705b"
+        },
+        {
+          "prefabLink": {
+            "root": "2dc3164266e34f3f8e9f904013fb2995",
+            "source": "85c4dfa3e40340629f9e4c7e7889fb39"
+          },
+          "renderLayer": 0,
+          "id": "b6d2170e26a944ceb20e929664aae462",
+          "name": "Coroa",
+          "tag": "",
+          "parent": "2dc3164266e34f3f8e9f904013fb2995",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            2.83,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.27,
+            0.95
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "2dc3164266e34f3f8e9f904013fb2995",
+            "source": "ae885c5dd6384285899c4c58b8ccbaca"
+          },
+          "renderLayer": 0,
+          "id": "8b19886d7db643028d2d54ddea56f772",
+          "name": "Base",
+          "tag": "",
+          "parent": "2dc3164266e34f3f8e9f904013fb2995",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.17,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.99,
+            0.34,
+            0.99
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "2dc3164266e34f3f8e9f904013fb2995",
+            "source": "71c99cc9bdaa49239facd977ea7cfe90"
+          },
+          "renderLayer": 0,
+          "id": "760475f8a80e4a76be503aed040765e8",
+          "name": "Foco",
+          "tag": "",
+          "parent": "2dc3164266e34f3f8e9f904013fb2995",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            3.24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.67,
+            0.67,
+            0.67
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#ff7a1d",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.32,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "2cf25914543843a6a79e877998e217b5",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "2dc3164266e34f3f8e9f904013fb2995",
+            "source": "2fa154c2a90743ee8950a18e5e4afc96"
+          },
+          "renderLayer": 0,
+          "id": "7c6f6250e3014205ac5b9547c28b515b",
+          "name": "Eixo",
+          "tag": "",
+          "parent": "2dc3164266e34f3f8e9f904013fb2995",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.56,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.57,
+            1.22,
+            0.57
+          ],
+          "prefab": ""
+        },
+        {
+          "prefabLink": {
+            "root": "2dc3164266e34f3f8e9f904013fb2995",
+            "source": "411fe671e9ff4083b90c1ec94a123183"
+          },
+          "renderLayer": 0,
+          "id": "b1e58bd580514d3ab59d8b5ee86b3f21",
+          "name": "Geometria · Eixo",
+          "tag": "",
+          "parent": "7c6f6250e3014205ac5b9547c28b515b",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "96f286c6203044cb9f123726a50d03b4",
+            "source": "03244fff939c468c9b2ecce1faad18ce"
+          },
+          "renderLayer": 0,
+          "id": "96f286c6203044cb9f123726a50d03b4",
+          "name": "Marco 4",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            -3.83
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "c046839fe54745d2bf9b7c9f869a705b"
+        },
+        {
+          "prefabLink": {
+            "root": "96f286c6203044cb9f123726a50d03b4",
+            "source": "85c4dfa3e40340629f9e4c7e7889fb39"
+          },
+          "renderLayer": 0,
+          "id": "ae3ff4779f514380b081a80d2a7b3c06",
+          "name": "Coroa",
+          "tag": "",
+          "parent": "96f286c6203044cb9f123726a50d03b4",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            2.83,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.27,
+            0.95
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "96f286c6203044cb9f123726a50d03b4",
+            "source": "ae885c5dd6384285899c4c58b8ccbaca"
+          },
+          "renderLayer": 0,
+          "id": "129448ad84254456935acc75f513f67e",
+          "name": "Base",
+          "tag": "",
+          "parent": "96f286c6203044cb9f123726a50d03b4",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.17,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.99,
+            0.34,
+            0.99
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "96f286c6203044cb9f123726a50d03b4",
+            "source": "71c99cc9bdaa49239facd977ea7cfe90"
+          },
+          "renderLayer": 0,
+          "id": "64e444bdebd445d18e486299089887b6",
+          "name": "Foco",
+          "tag": "",
+          "parent": "96f286c6203044cb9f123726a50d03b4",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            3.24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.67,
+            0.67,
+            0.67
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#ff7a1d",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.32,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "2cf25914543843a6a79e877998e217b5",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "prefabLink": {
+            "root": "96f286c6203044cb9f123726a50d03b4",
+            "source": "2fa154c2a90743ee8950a18e5e4afc96"
+          },
+          "renderLayer": 0,
+          "id": "130b063376c3454bb758e571d8f516ae",
+          "name": "Eixo",
+          "tag": "",
+          "parent": "96f286c6203044cb9f123726a50d03b4",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.56,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.57,
+            1.22,
+            0.57
+          ],
+          "prefab": ""
+        },
+        {
+          "prefabLink": {
+            "root": "96f286c6203044cb9f123726a50d03b4",
+            "source": "411fe671e9ff4083b90c1ec94a123183"
+          },
+          "renderLayer": 0,
+          "id": "0022e5c575d145b8a45b6397fc8aef35",
+          "name": "Geometria · Eixo",
+          "tag": "",
+          "parent": "130b063376c3454bb758e571d8f516ae",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "790224f78b224cc6b7a0253ae72df87c",
+      "name": "Vagalumes",
+      "mode": "2D",
+      "background": "#111e3c",
+      "ambient": "#363a42",
+      "power": 1,
+      "fog": 0,
+      "gravity": -9.81,
+      "camera": "eb3c73a3af08407596c2dccf97b3b34b",
+      "entities": [
+        {
+          "renderLayer": 0,
+          "id": "791516ee47aa4fee85931302a3773ba0",
+          "name": "Estrela 1",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -5.8,
+            -1.5972717,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.88,
+            0.88,
+            0.88
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sprite",
+            "color": "#ffffff",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 1,
+            "asset": "20dfdf663503438dbecd36d99aed55eb",
+            "unlit": true,
+            "tile": 1,
+            "cast": false,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": "",
+            "spriteSize": [
+              2,
+              2
+            ],
+            "spriteFlip": 0
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              0.9,
+              0.9,
+              0.9
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "sensor": true,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "8bd7a5d5f8c147018e39972b72ab25e0",
+          "name": "Estrela 8",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            4.3500004,
+            -1.1798301,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.56,
+            0.56,
+            0.56
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sprite",
+            "color": "#52e0ff",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 1,
+            "asset": "20dfdf663503438dbecd36d99aed55eb",
+            "unlit": true,
+            "tile": 1,
+            "cast": false,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": "",
+            "spriteSize": [
+              2,
+              2
+            ],
+            "spriteFlip": 0
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              0.90000004,
+              0.90000004,
+              0.90000004
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "sensor": true,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "dabde0b7ca564b4ea31c576fb293fb1b",
+          "name": "Estrela 9",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            5.8,
+            -1.5972717,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.88,
+            0.88,
+            0.88
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sprite",
+            "color": "#ffffff",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 1,
+            "asset": "20dfdf663503438dbecd36d99aed55eb",
+            "unlit": true,
+            "tile": 1,
+            "cast": false,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": "",
+            "spriteSize": [
+              2,
+              2
+            ],
+            "spriteFlip": 0
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              0.9,
+              0.9,
+              0.9
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "sensor": true,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "5a1b526b2d544f1dbb26bb52b8c53e78",
+          "name": "Estrela 4",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -1.45,
+            1.1147307,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.56,
+            0.56,
+            0.56
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sprite",
+            "color": "#52e0ff",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 1,
+            "asset": "20dfdf663503438dbecd36d99aed55eb",
+            "unlit": true,
+            "tile": 1,
+            "cast": false,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": "",
+            "spriteSize": [
+              2,
+              2
+            ],
+            "spriteFlip": 0
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              0.90000004,
+              0.90000004,
+              0.90000004
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "sensor": true,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "eb3c73a3af08407596c2dccf97b3b34b",
+          "name": "Vista 2D",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": "",
+          "camera": {
+            "cullingMask": 65535,
+            "projection": "orthographic",
+            "size": 8,
+            "fov": 60,
+            "follow": "",
+            "offset": [
+              0,
+              0,
+              20
+            ],
+            "smoothing": 7
+          }
+        },
+        {
+          "renderLayer": 0,
+          "components": [
+            {
+              "id": "09f282a25bd34cfe805f717758135cb0",
+              "script": "0a8d5c786ad34feeb65aeaa9fb23442f",
+              "enabled": true,
+              "values": {
+                "velocidade": 4,
+                "impulso": 8
+              }
+            }
+          ],
+          "id": "76b7a68e3c024786b71b1e0953632ad0",
+          "name": "Estrela 5",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.6,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1.6,
+            1.6,
+            1.6
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sprite",
+            "color": "#ffffff",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 1,
+            "asset": "20dfdf663503438dbecd36d99aed55eb",
+            "unlit": true,
+            "tile": 1,
+            "cast": false,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": "",
+            "spriteSize": [
+              2,
+              2
+            ],
+            "spriteFlip": 0
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "dynamic",
+            "size": [
+              0.9,
+              0.9,
+              0.9
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 2.5,
+            "gravity": 0.25,
+            "bounce": 0,
+            "drag": 0,
+            "locks": 0,
+            "sensor": false,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "ec86d9174a504a02bd02844b6598637c",
+          "name": "Estrela 3",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -2.9,
+            -0.046719275,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.88,
+            0.88,
+            0.88
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sprite",
+            "color": "#ffffff",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 1,
+            "asset": "20dfdf663503438dbecd36d99aed55eb",
+            "unlit": true,
+            "tile": 1,
+            "cast": false,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": "",
+            "spriteSize": [
+              2,
+              2
+            ],
+            "spriteFlip": 0
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              0.9,
+              0.9,
+              0.9
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "sensor": true,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "3f547b30153d4ad5b4f0ad20f8be522f",
+          "name": "Estrela 7",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            2.9,
+            -0.046719275,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.88,
+            0.88,
+            0.88
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sprite",
+            "color": "#ffffff",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 1,
+            "asset": "20dfdf663503438dbecd36d99aed55eb",
+            "unlit": true,
+            "tile": 1,
+            "cast": false,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": "",
+            "spriteSize": [
+              2,
+              2
+            ],
+            "spriteFlip": 0
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              0.9,
+              0.9,
+              0.9
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "sensor": true,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "27da019377294185acdfae10e828069e",
+          "name": "Estrela 6",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            1.45,
+            1.1147307,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.56,
+            0.56,
+            0.56
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sprite",
+            "color": "#52e0ff",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 1,
+            "asset": "20dfdf663503438dbecd36d99aed55eb",
+            "unlit": true,
+            "tile": 1,
+            "cast": false,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": "",
+            "spriteSize": [
+              2,
+              2
+            ],
+            "spriteFlip": 0
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              0.90000004,
+              0.90000004,
+              0.90000004
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "sensor": true,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "39717c9de365411792bb38a1ef79aa72",
+          "name": "Estrela 2",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            -4.3500004,
+            -1.1798301,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.56,
+            0.56,
+            0.56
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sprite",
+            "color": "#52e0ff",
+            "emission": "#000000",
+            "roughness": 0.75,
+            "metalness": 0.05,
+            "opacity": 1,
+            "asset": "20dfdf663503438dbecd36d99aed55eb",
+            "unlit": true,
+            "tile": 1,
+            "cast": false,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": "",
+            "spriteSize": [
+              2,
+              2
+            ],
+            "spriteFlip": 0
+          },
+          "collider": {
+            "shape": "sphere",
+            "type": "static",
+            "size": [
+              0.90000004,
+              0.90000004,
+              0.90000004
+            ],
+            "offset": [
+              0,
+              0,
+              0
+            ],
+            "mass": 1,
+            "gravity": 0,
+            "bounce": 0,
+            "sensor": true,
+            "layer": 1,
+            "mask": 65535,
+            "velocity": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "start": "f3a8661f91d34a1491dea1c99d445f3c",
+  "assets": [
+    {
+      "id": "20dfdf663503438dbecd36d99aed55eb",
+      "name": "Estrela.png",
+      "kind": "image",
+      "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACT0lEQVR4Ae2YgU3EMAxFW8QurACTwBCMwxAwCazANIeM5FNq4pydc74PJZVOadPE/X71z7XdtsTt9Pl8ol+ihO0u8+K3cO09S4S88/vTR4qW6StgAciywK1cN8V30v8MI2MdWBZg+rO2cAto5c83AG2DZQEmn9I+vm8b/RK3VQFI+Jf8T1osYyI130cGQ8c6fb/9eZPcH15dC3ueBUrvl/tginkAwIlql4MB8HjbM1ZLzNoPA3AQVCv5Wt9h0piDf70Iehe8GsKcCqgpSeqDAOjxdM+cHoYQAAdhLa+3zh2CxB3gAcRpD4k0PYAh/wJR/pVxRnwrcD03azUnhWrjzK++Xy9qiPJEBJAuAOaES7XeBc4IobxEDxATAEjCZSa1/UFAVADupL13uJakp88JRKuOMwB3wiQWnbQGyAmDwjCQ3ZX4rSSsgeB+B5DpnwOWBbhqZOuyBk1G28NR5iSPPU/75XaugLJT7rthUIBoIM6ESYKWNJ3jzQSAB3MLATIoYc6B2y4APJlbMxBrVRiTt9xh1qi1IQBk8CaQSxAayUckLLUOeRuUQptApKLiWMYpToXtTv8csACE1ZI1UMPjW+ucNb5zHKQCerzcM8eZ++9wCIAeYag5CwCK9OE6Na/X+g6TxhzAKsDjac/Ya7HAAFwrdNT8PABlyZf7ozJV4uYBUAShu6EALN62jImEBAUQKTwq1pC3QbO4RO+zxukrYMgHEaartdr3AbT/Sd/0FTA9gBQLUOlJG2SU/7LAWgPWIkguyNtoHZBrAVrN9P8CP2dhn3fVxMsDAAAAAElFTkSuQmCC"
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "c046839fe54745d2bf9b7c9f869a705b",
+      "name": "Farol",
+      "entities": [
+        {
+          "renderLayer": 0,
+          "id": "03244fff939c468c9b2ecce1faad18ce",
+          "name": "Farol",
+          "tag": "",
+          "parent": "",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "85c4dfa3e40340629f9e4c7e7889fb39",
+          "name": "Coroa",
+          "tag": "",
+          "parent": "03244fff939c468c9b2ecce1faad18ce",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            2.83,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            0.27,
+            0.95
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#2e4f7a",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.13,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7f8142a022a14b8dba7f4f3fc61267f1",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "ae885c5dd6384285899c4c58b8ccbaca",
+          "name": "Base",
+          "tag": "",
+          "parent": "03244fff939c468c9b2ecce1faad18ce",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0.17,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.99,
+            0.34,
+            0.99
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "box",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "71c99cc9bdaa49239facd977ea7cfe90",
+          "name": "Foco",
+          "tag": "",
+          "parent": "03244fff939c468c9b2ecce1faad18ce",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            3.24,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.67,
+            0.67,
+            0.67
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "sphere",
+            "color": "#ff7a1d",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0.32,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "2cf25914543843a6a79e877998e217b5",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        },
+        {
+          "renderLayer": 0,
+          "id": "2fa154c2a90743ee8950a18e5e4afc96",
+          "name": "Eixo",
+          "tag": "",
+          "parent": "03244fff939c468c9b2ecce1faad18ce",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            1.56,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.57,
+            1.22,
+            0.57
+          ],
+          "prefab": ""
+        },
+        {
+          "renderLayer": 0,
+          "id": "411fe671e9ff4083b90c1ec94a123183",
+          "name": "Geometria · Eixo",
+          "tag": "",
+          "parent": "2fa154c2a90743ee8950a18e5e4afc96",
+          "active": true,
+          "locked": false,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            2,
+            1
+          ],
+          "prefab": "",
+          "mesh": {
+            "shape": "cylinder",
+            "color": "#d4d4c2",
+            "emission": "#000000",
+            "roughness": 0.53,
+            "metalness": 0,
+            "opacity": 1,
+            "asset": "",
+            "unlit": false,
+            "tile": 1,
+            "material": "7c6fdb9cac764e48874e291e4e0f9ca9",
+            "cast": true,
+            "text": "Somnium",
+            "frames": 1,
+            "fps": 8,
+            "clip": ""
+          }
+        }
+      ]
+    }
+  ],
+  "input": {
+    "left": "KeyA,ArrowLeft",
+    "right": "KeyD,ArrowRight",
+    "up": "KeyW,ArrowUp",
+    "down": "KeyS,ArrowDown",
+    "jump": "Space",
+    "use": "KeyE,Enter",
+    "fire": "Mouse0,KeyF"
+  },
+  "volume": 0.75,
+  "shadows": true,
+  "width": 1280,
+  "height": 720,
+  "goal": "Estudo de importação    ·    Abra Vagalumes pelo menu Cena do editor",
+  "cover": "",
+  "author": "",
+  "version": "1.0.0"
+}

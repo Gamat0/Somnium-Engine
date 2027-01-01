@@ -1,0 +1,162 @@
+/* SPDX-License-Identifier: MIT */
+.material-ball {
+  width: 36px;
+  height: auto;
+  aspect-ratio: 1;
+  display: block;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 3px #0005);
+}
+.material-ball.translucent {
+  background: repeating-conic-gradient(#494e56 0 25%, #727781 0 50%) 0 0/13px 13px;
+}
+.file-preview .material-ball {
+  position: absolute;
+  width: auto;
+  height: 85%;
+  max-width: 96%;
+}
+.folder-art.materials {
+  color: #97c4c5;
+}
+.folder-art.materials svg:nth-child(2) {
+  color: #305c61;
+}
+.mat-source {
+  background: #252a31;
+  padding: 5px 7px;
+  border: 1px solid #363d47;
+  border-radius: 4px;
+  margin: 1px 0 3px;
+}
+.mat-source > .row {
+  gap: 6px;
+  font-size: 11.4px;
+}
+.mat-source > .row span {
+  width: 30%;
+  color: var(--soft);
+}
+.mat-source select {
+  min-width: 0;
+  flex: 1;
+}
+.mat-link,
+.mat-create,
+.mat-meter > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mat-link {
+  padding-top: 6px;
+}
+.mat-link button:not(.icon) {
+  color: var(--main);
+  font-size: 11.4px;
+  flex: 1;
+  gap: 5px;
+  justify-content: flex-start;
+}
+.mat-link .material-ball {
+  width: 24px;
+}
+.mat-source .icon {
+  width: 19px;
+  height: 20px;
+}
+.material-editor {
+  display: flex;
+  flex-direction: column;
+}
+.material-editor > * {
+  flex: none;
+}
+.material-editor > header {
+  padding: 4px 8px;
+  background: var(--sub);
+  gap: 7px;
+  font-size: 12px;
+}
+.mat-preview {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: radial-gradient(ellipse at 50% 5%, #4b535d, #282d33 60%, #1c1f24);
+  border-bottom: 1px solid var(--line);
+}
+.mat-preview .material-ball {
+  width: clamp(82px, 14vh, 135px);
+  filter: drop-shadow(3px 6px 7px #0007);
+}
+.mat-fields {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  font-size: 12px;
+}
+.mat-fields .stack {
+  gap: 5px;
+  margin-bottom: 5px;
+}
+.mat-fields .field input[type='checkbox'] {
+  justify-self: start;
+}
+.mat-meter input[type='range'] {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  accent-color: #82caff;
+  cursor: pointer;
+}
+.mat-meter input[type='number'] {
+  max-width: 55px;
+}
+.mat-fields small,
+.material-editor footer small,
+.mat-create small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.material-editor > footer {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  padding: 8px 12px 12px;
+  background: var(--sub);
+  border-top: 1px solid #414751;
+}
+.material-editor > footer .row {
+  gap: 7px;
+  margin-top: 5px;
+}
+.material-editor > footer .btn:first-child {
+  max-width: 34%;
+}
+.material-editor > footer .btn.mat-apply {
+  background: var(--chosen);
+  border-color: #457398;
+  color: #d6ebff;
+  gap: 5px;
+}
+.material-editor > footer .btn.mat-apply:not(:disabled):hover {
+  background: var(--cobalt);
+}
+.mat-create {
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.mat-create .material-ball {
+  width: 72px;
+  flex: none;
+}
+.mat-create > div {
+  min-width: 0;
+  flex: 1;
+}
+.mat-create small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+}

@@ -1,0 +1,245 @@
+/* SPDX-License-Identifier: MIT */
+.inspector .prefab-controls {
+  background: #222c36;
+  border-top: 1px solid #17212b;
+  box-shadow: inset 2px 0 #6fbaf4;
+  padding: 5px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.prefab-source,
+.prefab-buttons,
+.prefab-summary,
+.prefab-delta,
+.prefab-warning,
+.prefab-consent,
+.prefab-locations button {
+  display: flex;
+  align-items: center;
+}
+.prefab-source {
+  gap: 6px;
+}
+.prefab-source > button:first-child {
+  flex: 1;
+  min-width: 0;
+  color: #9ad6ff;
+  justify-content: flex-start;
+  font-size: 12px;
+  font-weight: 560;
+  gap: 7px;
+  padding: 3px 0;
+}
+.prefab-source > button:first-child span,
+.prefab-summary strong,
+.prefab-locations :is(span, b) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prefab-source > button:first-child:hover span {
+  text-decoration: underline;
+}
+.prefab-source .prefab-root {
+  gap: 3px;
+  font-size: 11px;
+  color: #c3d2e4;
+}
+.prefab-buttons {
+  background: #1c222b;
+  border: 1px solid #455768;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.prefab-buttons button {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.1px;
+  color: #dce8f5;
+  height: 24px;
+  background: #2d3946;
+}
+.prefab-buttons button + button {
+  border-left: 1px solid #455768;
+}
+.prefab-buttons button:hover,
+.prefab-source .prefab-root:hover {
+  background: #405367;
+  color: white;
+}
+.prefab-buttons button:focus-visible {
+  outline-offset: -2px;
+}
+.prefab-buttons svg {
+  color: #9ccbee;
+}
+.tree-row[data-prefab] .node span {
+  color: #94d0fc;
+}
+.tree-row[data-prefab].current .node span {
+  color: #e2f4ff;
+}
+
+.file-preview .prefab-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.prefab-art > svg:first-child {
+  height: 77%;
+  width: 77%;
+  position: absolute;
+  stroke-width: 1.45;
+  filter: drop-shadow(0 2px 2px #0005);
+  color: color-mix(in srgb, var(--object-color), white 27%);
+  fill: color-mix(in srgb, var(--object-color), transparent 77%);
+}
+.prefab-art > svg.prefab-badge {
+  width: calc(var(--tile) * 0.225);
+  height: auto;
+  position: absolute;
+  bottom: 3%;
+  right: 6%;
+  color: #9ed7ff;
+  background: #233c51;
+  outline: 1px solid #5288af;
+  border-radius: 3px;
+  padding: 2px;
+}
+.prefab-art span::after {
+  content: attr(data-total);
+  position: absolute;
+  top: 5%;
+  right: 5%;
+  min-width: 12px;
+  padding: 0 3px;
+  color: #d5dce7;
+  border-radius: 3px;
+  line-height: 14px;
+  background: #1d232dee;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.listing .prefab-art :is(.prefab-badge, span) {
+  display: none;
+}
+.listing .prefab-art > svg:first-child {
+  height: 88%;
+  width: 88%;
+}
+.project-footer .btn.prefab-count {
+  color: #98cffe;
+  padding: 0 5px;
+}
+
+dialog.prefab-dialog {
+  width: min(96vw, 477px);
+}
+.prefab-dialog .modal-body {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.prefab-dialog .modal-body > small {
+  display: block;
+  margin-top: 14px;
+  color: var(--muted);
+}
+.prefab-summary {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.prefab-summary > svg {
+  color: var(--main);
+  flex: none;
+}
+.prefab-summary div {
+  min-width: 0;
+  line-height: 1.5;
+}
+.prefab-summary strong,
+.prefab-summary small {
+  display: block;
+}
+.prefab-summary strong {
+  font-size: 14px;
+  font-weight: 570;
+}
+.prefab-summary small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.prefab-dialog .stack {
+  gap: 5px;
+}
+.prefab-dialog .stack input {
+  height: 32px;
+}
+.prefab-delta {
+  gap: 9px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.prefab-delta span {
+  padding: 2px 8px;
+  background: var(--sub);
+  border-radius: 4px;
+}
+.prefab-warning {
+  background: #383126;
+  color: #f0d0a2;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 10px;
+  margin-top: 14px;
+  border-radius: 5px;
+  font-size: 12.5px;
+}
+.prefab-warning svg {
+  flex: none;
+  margin-top: 1px;
+}
+.prefab-consent {
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 540;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.prefab-dialog p.prefab-note {
+  font-size: 12px;
+  color: #a6cee9;
+}
+.prefab-locations {
+  max-height: 50vh;
+  overflow: auto;
+}
+.prefab-locations button {
+  width: 100%;
+  padding: 8px;
+  gap: 6px;
+  color: var(--soft);
+  border-radius: 4px;
+  font-size: 12px;
+}
+.prefab-locations button:hover {
+  background: var(--hover);
+}
+.prefab-locations button span {
+  max-width: 28%;
+}
+.prefab-locations button b {
+  flex: 1;
+  text-align: left;
+  font-weight: 560;
+  color: var(--white);
+}
+.prefab-locations button small {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}

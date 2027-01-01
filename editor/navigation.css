@@ -1,0 +1,328 @@
+/* SPDX-License-Identifier: MIT */
+.studio .search-trigger {
+  height: 22px;
+  min-width: 0;
+  width: clamp(130px, 12vw, 208px);
+  background: var(--sn-input);
+  color: var(--soft);
+  border: 1px solid var(--rim);
+  box-shadow: 0 1px 0 #ffffff12;
+  font-size: 11.6px;
+  border-radius: 4px;
+  gap: 6px;
+  padding: 0 6px;
+  margin-right: 7px;
+}
+.studio .search-trigger kbd {
+  margin-left: auto;
+  color: var(--sn-muted);
+  font:
+    10px 'Segoe UI', 'Inter Variable',
+    sans-serif;
+}
+.studio .search-trigger:not(:disabled):hover {
+  background: var(--sn-tab);
+  border-color: var(--focus);
+  color: white;
+}
+.studio .scene-picker {
+  max-width: min(21vw, 254px);
+  font-size: 11.6px;
+  color: var(--text);
+}
+.scene-picker > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scene-picker > i {
+  height: 6px;
+  width: 6px;
+  flex: none;
+  background: #ecc385;
+  border-radius: 50%;
+}
+.studio .layout-picker {
+  max-width: 162px;
+  height: 23px;
+  padding: 0 7px;
+  background: var(--sn-button);
+  border-color: var(--rim);
+  box-shadow: 0 1px 0 #ffffff12;
+  border-radius: 3px;
+}
+.layout-picker span {
+  max-width: 105px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.studio .export {
+  height: 23px;
+  border-radius: 3px;
+}
+.studio .topbar .divider {
+  border-color: #2c2e33;
+  box-shadow: 1px 0 #ffffff0c;
+}
+.studio .transport,
+.studio .transport .icon {
+  border-radius: 3px;
+}
+.studio .transport .icon {
+  height: 23px;
+}
+.studio .transport .icon:nth-child(2) {
+  border-radius: 0;
+}
+.studio .transport .play {
+  color: var(--white);
+}
+.studio .topbar > .icon:not(:disabled) {
+  color: var(--text);
+}
+.studio .statusbar {
+  color: var(--soft);
+}
+.studio .statusbar button {
+  gap: 6px;
+}
+.studio .statusbar > button:disabled {
+  color: var(--sn-muted);
+  opacity: 0.75;
+}
+.work-header .work-tab {
+  border-radius: 0;
+}
+.studio .work-header > .icon.active {
+  color: #daf1ff !important;
+}
+.studio .studio-dialog,
+.studio dialog:not(.manual) {
+  background: var(--sn-tab);
+  box-shadow:
+    0 14px 68px #090c12a8,
+    0 2px 6px #03071063;
+  border-radius: 6px;
+  border-color: #646464;
+}
+.studio dialog:not(.manual) > header {
+  padding: 10px 15px;
+  background: var(--sn-head);
+  border-color: var(--sn-line);
+}
+.studio dialog:not(.manual) > footer {
+  padding: 12px 16px;
+  border-color: var(--sn-line);
+}
+.studio dialog:not(.manual) > header h2 {
+  font-size: 14px;
+  font-weight: 565;
+  letter-spacing: -0.1px;
+}
+.studio dialog:not(.manual, .global-search) .modal-body {
+  padding: 17px;
+}
+.studio dialog:not(.manual) .btn {
+  border-radius: 4px;
+  height: 30px;
+  font-size: 12px;
+}
+.studio dialog:not(.manual) .btn.primary {
+  color: white;
+  background: var(--sn-action);
+  border: 1px solid #5494dd;
+}
+.studio dialog:not(.manual) .btn.primary:hover:not(:disabled) {
+  background: #3183df;
+}
+.studio dialog:not(.manual) input:not([type='range'], [type='color'], [type='checkbox'], [type='radio']),
+.studio dialog:not(.manual) select {
+  height: 27px;
+  font-size: 12px;
+  border-radius: 3px;
+}
+.studio .command-menu {
+  padding: 3px;
+  background: var(--sn-surface);
+  border-radius: 4px;
+  border-color: #5c5c5c;
+  box-shadow:
+    0 9px 26px #0006,
+    0 0 0 1px #14151788;
+}
+.studio .command-menu button {
+  height: 24px;
+  border-radius: 2px;
+  gap: 8px;
+}
+.studio .command-menu hr {
+  background: var(--sn-input);
+  box-shadow: 0 1px #ffffff0d;
+}
+.studio .command-menu button:is(.branch, :focus-visible, :hover):not(:disabled) {
+  background: var(--sn-active);
+}
+.studio dialog.global-search {
+  width: min(660px, 94vw);
+  margin-top: clamp(38px, 13vh, 210px);
+}
+.studio .global-search > header {
+  display: none;
+}
+.studio .global-search .modal-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.studio .global-search::backdrop {
+  backdrop-filter: none;
+  background: #05080f60;
+}
+.finder-box,
+.finder-scopes,
+.finder-help,
+.finder-items button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.finder-box {
+  height: 42px;
+  padding: 0 13px;
+  background: var(--sn-bg);
+  border-bottom: 1px solid var(--sn-line);
+}
+.finder-box > svg {
+  color: #a8c9eb;
+}
+.studio dialog.global-search .finder-box input[role='combobox'] {
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  font-size: 14px;
+  padding: 0 2px;
+  flex: 1;
+  outline: none;
+  box-shadow: none;
+}
+.global-search kbd {
+  border: 1px solid #606060;
+  padding: 1px 5px;
+  font:
+    10px 'Segoe UI', 'Inter Variable',
+    sans-serif;
+  border-radius: 3px;
+  color: var(--soft);
+}
+.finder-scopes {
+  height: 34px;
+  padding: 3px 12px 3px 7px;
+  gap: 3px;
+}
+.finder-scopes button {
+  height: 23px;
+  color: var(--soft);
+  font-size: 12px;
+  padding: 0 10px;
+  border-radius: 3px;
+}
+.finder-scopes button[aria-pressed='true'] {
+  color: #ecf5ff;
+  background: var(--sn-active);
+}
+.finder-scopes button:hover {
+  color: white;
+  background: var(--hover);
+}
+.finder-scopes small {
+  font-size: 11px;
+}
+.finder-items {
+  background: var(--sn-bg);
+  border-block: 1px solid var(--sn-line);
+  height: min(45vh, 370px);
+  overflow: auto;
+  min-height: 90px;
+  padding: 4px 5px;
+}
+.finder-items button {
+  height: 30px;
+  width: 100%;
+  padding: 0 9px;
+  justify-content: flex-start;
+  gap: 9px;
+  border-radius: 3px;
+  transition: none;
+}
+.finder-items button span {
+  max-width: 52%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.finder-items button > svg {
+  color: #b3becb;
+}
+.finder-items .search-path {
+  font-size: 11px;
+  color: var(--sn-muted);
+  max-width: 37%;
+}
+.finder-items button[aria-selected='true'] {
+  background: var(--sn-active);
+}
+.finder-items button[aria-selected='true'] :is(svg, .search-path, kbd) {
+  color: #d0e6ff;
+  border-color: #97c4ef5e;
+}
+.finder-help {
+  padding: 8px 12px;
+  color: var(--soft);
+  font-size: 11px;
+  gap: 6px;
+}
+@media (max-width: 1320px) {
+  .studio .search-trigger span,
+  .studio .search-trigger kbd {
+    display: none;
+  }
+  .studio .search-trigger {
+    width: 25px;
+    margin-right: 1px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: white;
+  }
+  .studio .scene-picker {
+    max-width: 16vw;
+  }
+}
+@media (max-width: 920px) {
+  .studio .scene-picker,
+  .studio .scene-picker-divider {
+    display: none;
+  }
+  .studio .topbar > .icon[title='Manual'] {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .studio .export {
+    font-size: 0;
+    padding: 0 6px;
+    gap: 0;
+  }
+  .studio .topbar > .icon[title='Configurar projeto'] {
+    display: none;
+  }
+  .app-menu {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .menubar {
+    overflow: hidden;
+  }
+}

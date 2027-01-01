@@ -1,0 +1,198 @@
+/* SPDX-License-Identifier: MIT */
+dialog.sprite-dialog {
+  width: min(94vw, 900px);
+  color: var(--white);
+  font-size: 12.5px;
+}
+.sprite-dialog .modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 247px;
+  gap: 20px;
+  padding: 18px 22px;
+}
+.studio .inspector dialog.sprite-dialog footer .btn {
+  width: auto;
+  height: 32px;
+  padding: 0 14px;
+}
+.studio .inspector dialog.sprite-dialog footer .btn.primary {
+  background: var(--main);
+  color: #081b29;
+  border-color: transparent;
+}
+.studio .inspector dialog.sprite-dialog footer .btn.primary:hover:not(:disabled) {
+  background: #9edcff;
+}
+.sp-left,
+.sp-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.sp-title,
+.sp-caption,
+.sp-playback,
+.sp-options,
+.sp-rate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sp-title b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-title span,
+.sp-caption,
+.sp-playback output {
+  font-size: 11.5px;
+  color: #b7bfcc;
+}
+.sp-title span,
+.sp-caption span:last-child:not(.err) {
+  white-space: nowrap;
+}
+.sp-stage,
+.sp-preview {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  border: 1px solid #414852;
+  border-radius: 5px;
+  overflow: hidden;
+  background: repeating-conic-gradient(#22262c 0 25%, #1d2025 0 50%) 0 0/22px 22px;
+}
+.sp-stage {
+  flex: 1;
+  min-height: 240px;
+}
+.sp-board,
+.sp-preview > div {
+  position: relative;
+  overflow: hidden;
+}
+.sp-board {
+  touch-action: none;
+  cursor: crosshair;
+  outline: 1px solid #687382;
+}
+.sp-board img,
+.sp-board:after,
+.sp-board i,
+.sp-board span,
+.sp-preview img {
+  position: absolute;
+  pointer-events: none;
+}
+.sp-board img,
+.sp-preview img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  max-width: none;
+}
+.sp-board img {
+  inset: 0;
+}
+.sp-board:after {
+  content: '';
+  inset: 0;
+  background:
+    linear-gradient(90deg, #07121fa6 1px, #f3f7ff70 1px 2px, transparent 2px) 0 0 / calc(100% / var(--cols))
+      100%,
+    linear-gradient(#07121fa6 1px, #f3f7ff70 1px 2px, transparent 2px) 0 0/100% calc(100% / var(--rows));
+}
+.sp-board i {
+  background: #57bcff2e;
+  box-shadow:
+    inset 0 0 0 2px #75caff,
+    inset 0 0 0 3px #082842;
+  z-index: 1;
+}
+.sp-board span {
+  width: calc(100% / var(--cols));
+  height: calc(100% / var(--rows));
+  box-shadow:
+    inset 0 0 0 2px white,
+    inset 0 0 0 3px #151a21;
+  z-index: 2;
+}
+.sp-controls {
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  color: #c7cfdb;
+}
+.sp-preview {
+  height: 125px;
+}
+.sp-playback {
+  justify-content: center;
+  gap: 3px;
+  margin: -5px 0 0;
+}
+.sp-playback .icon svg {
+  fill: currentColor;
+}
+.sp-playback output {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.sp-pair,
+.sp-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sp-controls label {
+  font-size: 12px;
+  line-height: 1.65;
+}
+.sp-controls input[type='number'] {
+  width: 100%;
+  height: 26px;
+  margin-top: 2px;
+}
+.sp-controls .sp-rate input {
+  width: 76px;
+}
+.sp-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.sp-modes {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 5px;
+  border: 1px solid #414853;
+  background: #16191d;
+}
+.sp-modes button {
+  height: 25px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.sp-modes button[aria-pressed='true'] {
+  background: #2a5275;
+  color: #d9f1ff;
+}
+@media (max-width: 740px) {
+  .sprite-dialog .modal-body {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .sp-controls {
+    border: 0;
+    padding-left: 0;
+  }
+  .sp-stage {
+    min-height: 200px;
+  }
+  .sp-preview {
+    height: 85px;
+  }
+}
