@@ -78,15 +78,20 @@ inline void toEuler(const Quaternion &q, double *r) {
         r[i] += cost <= 0 ? da[i] : db[i];
 }
 
-inline double prepare(Spin &body, int dimensions, double dt) {
+inline double prepare(Spin &body, int dimensions, double dt, bool single2D = false) {
     const bool flat = dimensions == 2;
     const int locks = static_cast<int>(body.locks) | (flat ? 3 : 0);
     double *v = body.velocity;
     // O limite de velocidade angular atua depois do torque
     // e do amortecimento, inclusive para o impulso recebido neste passo.
     const double drag = flat ? 1 / (1 + dt * body.damping) : std::max(0., 1 - dt * body.damping);
-    for (int k = 0; k < 3; ++k)
-        v[k] = (locks & (1 << k)) || !body.limit ? 0. : (v[k] + body.delta[k]) * drag;
+    for (int k = 0; k < 3; ++k) {
+        if ((locks & (1 << k)) || !body.limit) v[k] = 0.;
+        else if (single2D && std::isfinite(float(v[k] + body.delta[k])) && std::isfinite(float(body.damping))) {
+            const float factor = 1.f / (1.f + float(dt) * float(body.damping));
+            v[k] = float(v[k] + body.delta[k]) * factor;
+        } else v[k] = (v[k] + body.delta[k]) * drag;
+    }
     if (flat) {
         v[2] = std::clamp(v[2], -body.limit, body.limit);
         return std::abs(v[2]);

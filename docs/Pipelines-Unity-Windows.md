@@ -71,9 +71,15 @@ Cada saída admite até 64 visitas a nós e até oito níveis de operações por
 
 O leitor trata o arquivo como dados. Ele não executa funções, compila trechos de HLSL nem procura caminhos descritos no grafo. Um destino incompatível, uma cor base sem tradução, um alfa obrigatório sem tradução ou uma imagem base ausente impedem a criação daquele material. Uma ligação incompatível em canal secundário gera aviso e preserva os demais canais. O [guia de subgrafos e URP Fullscreen](Subgrafos-Unity.md) descreve os destinos, as portas aceitas e os casos de recusa. Subgrafos com código personalizado, deformação de vértices, UVs animadas, normais em espaço de mundo e amostradores personalizados exigem revisão.
 
+## Luz direta e materiais
+
+Em câmeras com perfil URP, a luz direta combina a cor difusa e o reflexo conforme a metalicidade, a rugosidade e a direção do observador. Em superfícies muito polidas, há uma largura mínima para o reflexo. Use uma esfera e uma luz direcional para comparar dois materiais sob o mesmo ângulo.
+
+Para luzes pontuais e holofotes, a câmera Base escolhe a atenuação. Os perfis URP e HDRP usam um piso de distância de 1 cm no cálculo da energia. Em HDRP, a fonte padrão inclui um raio de 2,5 cm. Sem perfil, permanece o piso de 10 cm. O fim do alcance é comum aos três. A gradação de cor tem [condições próprias de importação](Pipeline-da-Unity-Windows.md#gradação-na-câmera-importada).
+
 ## Ambiente e perfis
 
-O fundo da câmera permanece independente da cor de neblina. O [Skybox](Skybox-Windows.md) usa a luz de `RenderSettings.sun`. Uma câmera de sobreposição preserva o céu da Base. O Windows implementa neblina linear, exponencial e exponencial quadrática. Luz ambiente plana usa a mesma cor no céu e no chão. Gradientes usam dois hemisférios, sem a cor do equador.
+O fundo da câmera permanece independente da cor de neblina. O [Skybox](Skybox-Windows.md) usa a luz de `RenderSettings.sun`. Uma câmera de sobreposição preserva o céu da Base. No Windows e na Web, a neblina linear, exponencial ou exponencial quadrática usa a profundidade a partir do plano de corte próximo da câmera. A mistura ocorre em luz linear. Luz ambiente plana usa a mesma cor no céu e no chão. Gradientes usam dois hemisférios, sem a cor do equador.
 
 Cada componente Volume da cena referencia seu perfil por GUID e identificador de arquivo. Os efeitos são resolvidos pelos IDs internos do perfil. A importação preserva peso, estado e ordem por prioridade. Cada efeito ativo substitui apenas os parâmetros marcados com `m_OverrideState`. No painel, marque um parâmetro para substituí-lo ou desmarque para herdar o resultado anterior. Arrastar uma barra habilita o parâmetro. Os volumes criados em versões anteriores continuam aplicando todos os controles.
 

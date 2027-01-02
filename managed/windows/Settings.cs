@@ -30,7 +30,7 @@ internal sealed partial class SettingsDialog : Form
         new("resolution", "Resolução", "layout", "tamanho proporção tela largura altura pixels orientação"),
         new("graphics", "Gráficos", "sun", "cena sombras câmera fundo céu ambiente luz intensidade névoa cor"),
         new("audio", "Áudio", "sound", "som volume recursos alto-falante música"),
-        new("physics", "Física", "collider", "cena gravidade aceleração colisão corpos"),
+        new("physics", "Física", "collider", "cena gravidade aceleração colisão corpos velocidade limite translação 2D"),
         new("input", "Entradas", "game", "mapeamento teclas teclado mouse controle comandos ações"),
         new("axes", "Eixos de entrada", "settings", "input manager axes axis GetAxis GetAxisRaw teclado mouse controle joystick gravidade sensibilidade zona morta"),
         new("localization", "Localização", "book", "texto traduções idiomas língua chaves tradução tabela")

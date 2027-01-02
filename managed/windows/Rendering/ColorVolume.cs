@@ -37,27 +37,45 @@ internal readonly record struct ColorVolume(Vector4 Grade, Vector4 Lens, Vector4
         }
     }
 
-    internal static bool Resolve(JsonObject p, Owner? owner, out Vector3 center, out Vector3 ratio, out Quaternion turn, out float radius)
+    // Os centros e tamanhos são gravados em coordenadas de autoria. A transformação
+    // relativa é compartilhada por todas as formas, inclusive no rascunho do editor.
+    internal readonly record struct Space(Vector3 Origin, Vector3 Translation, Vector3 Ratio,
+        Quaternion Inverse, Quaternion Pose, Quaternion Turn, float RadiusScale)
     {
-        center = Vec(p["center"]);
-        ratio = Vector3.One;
-        turn = Quaternion.Identity;
-        radius = Number(p["radius"]);
-        if (owner is { } node)
+        public Vector3 Center(JsonObject shape) => Translation +
+            Vector3.Transform(Vector3.Transform(Vec(shape["center"]) - Origin, Inverse) * Ratio, Pose);
+
+        public Quaternion Rotation(JsonObject shape)
         {
-            // Centro e dimensões são preservados no espaço mundial de autoria.
-            // A transformação relativa evita aplicar duas vezes escala ou rotação importadas.
-            if (!Matrix4x4.Decompose(node.World, out var size, out var pose, out var translation)) return false;
-            var authored = Vector3.Max(Vector3.Abs(Vec(p["ownerScale"], Vector3.One)), new(.000001f));
-            size = Vector3.Abs(size);
-            ratio = size / authored;
-            var initial = Vec(p["ownerRotation"]) * (MathF.PI / 180);
-            var inverse = Quaternion.Conjugate(Quaternion.CreateFromYawPitchRoll(initial.Y, initial.X, initial.Z));
-            turn = pose * inverse;
-            center = translation + Vector3.Transform(Vector3.Transform(center - Vec(p["ownerOrigin"]), inverse) * ratio, pose);
-            static float Largest(Vector3 v) => Math.Max(v.X, Math.Max(v.Y, v.Z));
-            radius *= Largest(size) / Largest(authored);
+            var angles = Vec(shape["boxRotation"]) * (MathF.PI / 180);
+            return Turn * Quaternion.CreateFromYawPitchRoll(angles.Y, angles.X, angles.Z);
         }
+
+        public float Distance(JsonObject shape, Vector3 eye)
+        {
+            var delta = eye - Center(shape);
+            if (shape["boxSize"] == null) return delta.Length() - Number(shape["radius"]) * RadiusScale;
+            var local = Vector3.Abs(Vector3.Transform(delta, Quaternion.Conjugate(Rotation(shape))));
+            return Vector3.Max(Vector3.Zero, local - Vec(shape["boxSize"]) * Ratio * .5f).Length();
+        }
+    }
+
+    internal static bool TrySpace(JsonObject p, Owner? owner, out Space space)
+    {
+        if (owner is not { } node)
+        {
+            space = new(default, default, Vector3.One, Quaternion.Identity, Quaternion.Identity, Quaternion.Identity, 1);
+            return true;
+        }
+        space = default;
+        if (!Matrix4x4.Decompose(node.World, out var size, out var pose, out var translation)) return false;
+        var authored = Vector3.Max(Vector3.Abs(Vec(p["ownerScale"], Vector3.One)), new(.000001f));
+        size = Vector3.Abs(size);
+        var initial = Vec(p["ownerRotation"]) * (MathF.PI / 180);
+        var inverse = Quaternion.Conjugate(Quaternion.CreateFromYawPitchRoll(initial.Y, initial.X, initial.Z));
+        static float Largest(Vector3 v) => Math.Max(v.X, Math.Max(v.Y, v.Z));
+        space = new(Vec(p["ownerOrigin"]), translation, size / authored, inverse, pose, pose * inverse,
+            Largest(size) / Largest(authored));
         return true;
     }
 
@@ -77,16 +95,17 @@ internal readonly record struct ColorVolume(Vector4 Grade, Vector4 Lens, Vector4
         if ((mask & (1 << Math.Clamp(layer, 0, 15))) == 0) return 0;
         float weight = Number(p["weight"], 1);
         if (!Flag(p["local"])) return weight;
-        if (!Resolve(p, owner, out var center, out var ratio, out var turn, out float radius)) return 0;
-        if (id.Length == 0) center += offset;
-        var delta = eye - center;
-        float distance = delta.Length() - radius;
-        if (p["boxSize"] != null)
+        if (!TrySpace(p, owner, out var space)) return 0;
+        if (id.Length == 0) eye -= offset;
+        float distance = space.Distance(p, eye);
+        if (distance > 0 && p["additionalShapes"] is JsonArray extras)
         {
-            var angles = Vec(p["boxRotation"]) * (MathF.PI / 180);
-            var rotation = turn * Quaternion.CreateFromYawPitchRoll(angles.Y, angles.X, angles.Z);
-            var local = Vector3.Abs(Vector3.Transform(delta, Quaternion.Conjugate(rotation)));
-            distance = Vector3.Max(Vector3.Zero, local - Vec(p["boxSize"]) * ratio * .5f).Length();
+            foreach (var item in extras)
+            {
+                if (item is not JsonObject shape) continue;
+                distance = Math.Min(distance, space.Distance(shape, eye));
+                if (distance <= 0) break;
+            }
         }
         if (distance <= 0) return weight;
         float falloff = Number(p["falloff"]);

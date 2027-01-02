@@ -6,6 +6,7 @@ import { orientation } from './angular-math'
 import { HingeFrames } from './hinge'
 import {
   centerOffset,
+  defaultMaxLinearVelocity,
   effectiveMass,
   fitCapsule,
   hasPivot,
@@ -45,6 +46,7 @@ const modes = { top: 0, platform: 1, walk: 2, fly: 3, first: 4 }
 // Body em native/physics.cpp. Contém 36 floats, 24 doubles, 24 floats da
 // dobradiça e um double para o coeficiente de atrito estático.
 const bodyStride = 110
+const physicsSettingsSize = 6
 const spinStart = 18
 const angularCapacity = 128
 const angularStride = 12
@@ -123,6 +125,7 @@ export class Kernel {
   bounceThreshold = 0
   gravityX = 0
   gravityZ = 0
+  maxTranslationSpeed2D?: number
   // Se definido durante FixedUpdate, já substitui o Y capturado por simulate.
   gravityYOverride?: number
   private physicsInput?: Float32Array
@@ -166,7 +169,7 @@ export class Kernel {
       this.a.angular_stride?.() !== angularStride ||
       this.a.angular_capacity?.() !== angularCapacity ||
       this.a.filter_capacity?.() !== filterCapacity ||
-      this.a.physics_settings_size?.() !== 5
+      this.a.physics_settings_size?.() !== physicsSettingsSize
     )
       throw Error('Atualize o núcleo com npm run core.')
     if (typeof SOMNIUM_WINDOWS_KERNEL === 'function') this.a = SOMNIUM_WINDOWS_KERNEL(this.a, phase)
@@ -337,6 +340,7 @@ export class Kernel {
     for (const id of this.scripts.keys()) this.close(id)
     this.bounceThreshold = this.gravityX = this.gravityZ = 0
     this.gravityYOverride = undefined
+    this.maxTranslationSpeed2D = undefined
     this.filters.clear()
     this.angularDelta = undefined
     this.current = () => 0
@@ -371,7 +375,7 @@ export class Kernel {
       for (let i = 0; i < 3; ++i) previous[i] += delta[i]
     } else changes.set(e, [...delta])
   }
-  private writeSpin(e: Entity, d: number, offset: Vec, data: Float64Array, j: number) {
+  private writeSpin(e: Entity, d: number, offset: Vec, data: Float64Array, j: number, turning = false) {
     const c = e.collider!
     data.fill(0, j, j + 24)
     if (!e.active || (c.type !== 'dynamic' && !(d === 2 && c.type === 'kinematic'))) return
@@ -395,7 +399,7 @@ export class Kernel {
       data[j + 3 + k] = velocity?.[k] ?? 0
       data[j + 9 + k] = delta?.[k] ?? 0
     }
-    data[j + 6] = c.type === 'kinematic' ? 0 : (c.angularDamping ?? 0.05)
+    data[j + 6] = c.type === 'kinematic' || turning ? 0 : (c.angularDamping ?? 0.05)
     data[j + 7] = c.maxAngularVelocity ?? (d === 2 ? -1 : 50)
     data[j + 8] = locks
     const { moments, rotation } = massProperties(e, mode)
@@ -423,20 +427,22 @@ export class Kernel {
     if (this.filterData?.buffer !== a.memory.buffer)
       this.filterData = new Uint32Array(a.memory.buffer, a.filter_buffer(), filterCapacity)
     this.filters.pack(objects, d, this.filterData)
-    // PhysicsSettings em native/physics.cpp. Cada passo consome os cinco valores.
+    // PhysicsSettings em native/physics.cpp. Cada passo consome todos os valores.
     if (this.physicsInput?.buffer !== a.memory.buffer)
-      this.physicsInput = new Float32Array(a.memory.buffer, a.physics_settings_buffer(), 5)
+      this.physicsInput = new Float32Array(a.memory.buffer, a.physics_settings_buffer(), physicsSettingsSize)
     this.physicsInput[0] = this.bounceThreshold
     this.physicsInput[1] = this.gravityX
     this.physicsInput[2] = this.gravityZ
     this.physicsInput[3] = this.gravityYOverride ?? 0
     this.physicsInput[4] = +(this.gravityYOverride !== undefined)
+    this.physicsInput[5] =
+      d === 2 && this.maxTranslationSpeed2D !== undefined ? Math.max(0.0001, this.maxTranslationSpeed2D) : 0
     let indices: Map<string, number> | undefined
     let i = 0
     for (const e of objects) {
       const c = e.collider!
       const offset = c.offset[0] || c.offset[1] || c.offset[2] ? colliderOffset(e, d) : c.offset
-      this.writeSpin(e, d, offset, spins, i / 2 + spinStart)
+      this.writeSpin(e, d, offset, spins, i / 2 + spinStart, d === 2 && settings?.turning2D(e))
       for (let k = 0; k < 3; k++) {
         data[i + k] = e.position[k] + offset[k]
         data[i + 3 + k] = Math.max(0.001, Math.abs(c.size[k] * e.scale[k]) * 0.5)
@@ -451,13 +457,22 @@ export class Kernel {
       data[i + 16] = shape
       data[i + 9] = c.type === 'dynamic' ? 1 / effectiveMass(e, d === 2 ? '2D' : '3D') : 0
       data[i + 10] = c.bounce
-      data[i + 11] = settings?.sleeping(e) ? 0 : c.gravity
-      data[i + 12] = +c.sensor
+      data[i + 11] = settings?.suspendsGravity(e) ? 0 : c.gravity
+      // 1 acompanha todo o percurso. 2 usa a pose inicial nos eventos de sensor.
+      data[i + 12] = c.sensor && d === 3 && settings?.initialTriggers3D ? 2 : +c.sensor
       data[i + 13] = d === 3 && settings && !settings.detects(e) ? 0 : c.layer
       data[i + 14] = c.mask
+      // A saída de apoio é livre na entrada. O sinal distingue o limite
+      // 3D (inclusive -0) dos valores 0 e 1 deixados pelo passo anterior.
+      // Na integração 2D por alvo, -1 identifica MovePosition e -2 a base estática.
+      // A entrada é consumida antes dos contatos. A saída continua sendo 0 ou 1.
+      const moving = d === 2 && settings?.moving2D(e)
+      data[i + 15] = d === 3 ? -Math.abs(c.maxLinearVelocity ?? defaultMaxLinearVelocity) : 0
+      if (d === 2 && this.maxTranslationSpeed2D !== undefined)
+        data[i + 15] = c.type === 'static' ? -2 : moving ? -1 : 0
       data[i + 17] = c.friction ?? 0
       spins[i / 2 + 54] = c.staticFriction ?? c.friction ?? 0
-      data[i + 18] = c.drag ?? 0
+      data[i + 18] = moving ? 0 : (c.drag ?? 0)
       data[i + 19] = c.locks ?? 0
       data[i + 29] = c.continuous ? (d === 3 && c.speculative ? 3 : 1) : 0
       data[i + 30] = materialCombinations.indexOf(c.frictionCombine ?? 'default')

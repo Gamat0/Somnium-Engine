@@ -33,8 +33,11 @@ export function testPhysicsSync(world: (p: Project) => World) {
     b.dispose()
   }
 
-  function run(mode: '2D' | '3D', code: string) {
+  function run(mode: '2D' | '3D', code: string, withBody = false) {
     const p = project('Sincronização ' + mode, mode)
+    if (withBody) p.scenes[0].entities.push(entity('Disco', {
+      collider: part('collider', { type: 'dynamic', shape: 'sphere', gravity: 0, size: vec(0.25, 0.25, 1) }),
+    }))
     p.scenes[0].entities.push(
       ...[2, 3, 5].map((v, i) =>
         entity(i === 2 ? 'Caixa' : 'Sensor' + i, {
@@ -70,6 +73,38 @@ public class SyncProbe : MonoBehaviour {
       w.dispose()
     }
   }
+
+  run(
+    '2D',
+    `
+    void Start() {
+        var disc = GameObject.Find("Disco");
+        var body = disc.GetComponent<Rigidbody2D>();
+        var circle = disc.GetComponent<CircleCollider2D>();
+        Physics2D.autoSyncTransforms = false;
+        body.position = Vector2.right;
+        Physics2D.SyncTransforms();
+        Check(body.position.x == 1 && disc.transform.position.x == 0 && circle.bounds.center.x == 1 &&
+            Physics2D.OverlapPoint(Vector2.right) == circle, "Corpo · pose física antes do passo");
+        disc.transform.position = new Vector3(-3,0,0);
+        body.position = Vector2.right * -2;
+        body.rotation = 35;
+        Check(body.position.x == -2 && disc.transform.position.x == -3 && circle.bounds.center.x == -2 &&
+            body.rotation == 35 && disc.transform.eulerAngles.z == 0, "Corpo · canais independentes");
+        Physics2D.SyncTransforms();
+        Check(body.position.x == -3 && circle.bounds.center.x == -3 && body.rotation == 35,
+            "Corpo · posição explícita do Transform");
+        body.MovePosition(Vector2.right * -4);
+        Check(body.position.x == -3 && disc.transform.position.x == -3, "Corpo · alvo diferido");
+    }
+    void LateUpdate() {
+        var disc = GameObject.Find("Disco");
+        Check(Mathf.Abs(disc.transform.position.x + 4) < 0.001f &&
+            Mathf.Abs(disc.transform.eulerAngles.z - 35) < 0.001f, "Corpo · pose visual após simular");
+        Game.Win();
+    }`,
+    true,
+  )
 
   run(
     '3D',

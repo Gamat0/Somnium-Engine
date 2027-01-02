@@ -115,7 +115,7 @@ internal sealed partial class PhysicsModel
     public JsonObject? Target => Scene.Item("entities", Selected);
     public JsonObject? Collider => Target?["collider"] as JsonObject;
     public JsonObject? Agent => Target?["agent"] as JsonObject;
-    readonly record struct State(string Id, JsonNode? Body, JsonNode? Agent, JsonNode? Gravity);
+    readonly record struct State(string Id, JsonNode? Body, JsonNode? Agent, JsonObject World);
     readonly List<State> undo = [], redo = [];
     string token = "";
     public PhysicsModel(JsonObject scene, JsonObject catalog, string selected)
@@ -136,7 +136,13 @@ internal sealed partial class PhysicsModel
         EndEdit();
     }
     public void EndEdit() => token = "";
-    State Snapshot() => new(Selected, Collider?.DeepClone(), Agent?.DeepClone(), Scene["gravity"]?.DeepClone());
+    State Snapshot()
+    {
+        var world = new JsonObject();
+        foreach (var key in PhysicsScene.Fields)
+            if (Scene[key] is { } value) world[key] = value.DeepClone();
+        return new(Selected, Collider?.DeepClone(), Agent?.DeepClone(), world);
+    }
     void Remember(string field = "")
     {
         if (field != "" && field == token) return;
@@ -158,8 +164,16 @@ internal sealed partial class PhysicsModel
             if (saved.Body == null) entity.Remove("collider"); else entity["collider"] = saved.Body;
             if (saved.Agent == null) entity.Remove("agent"); else entity["agent"] = saved.Agent;
         }
-        Scene["gravity"] = saved.Gravity;
+        foreach (var key in PhysicsScene.Fields)
+            if (saved.World.Remove(key, out var value)) Scene[key] = value;
+            else Scene.Remove(key);
         EndEdit();
+    }
+    public void LimitTranslation(bool enabled)
+    {
+        if (!Flat || enabled == (Scene[PhysicsScene.Speed] != null)) return;
+        Remember();
+        PhysicsScene.LimitTranslation(Scene, enabled);
     }
     JsonObject Root()
     {
@@ -204,10 +218,12 @@ internal sealed partial class PhysicsModel
         if (parent == Collider && parent["triangleMesh"] != null &&
             (key is "shape" or "size" or "capsuleAxis" || key == "type" && value.ToString() != "static"))
             throw new InvalidDataException(PhysicsMesh.StaticOnly);
-        if (parent == Scene && key != "gravity") throw new InvalidDataException("Campo de cena não editável.");
-        if (parent != Scene)
+        if (parent == Scene) PhysicsScene.Validate(key, value, Flat);
+        else
         {
             Root();
+            if (key is "gravityX" or "gravityZ" or PhysicsScene.Speed)
+                throw new InvalidDataException("Este campo pertence à cena.");
             if (parent != Collider && parent != Agent && parent != Joint) throw new InvalidDataException("Componente fora da seleção.");
         }
         ValidateDynamics(parent, key, value);

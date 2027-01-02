@@ -41,6 +41,12 @@ Um arquivo alterado ou um conjunto diferente abre uma nova conversão. A Somnium
 
 Uma fonte que falhar na compilação aparece no relatório e fica de fora. As demais passam por nova compilação. Arquivos de código existentes com o mesmo nome são preservados. Para um componente ausente, corrija a cópia do script, importe-o e anexe-o no Inspetor. Leia [Scripts em C#](CSharp.md) e [Monitor C#](Monitor-CSharp-Windows.md). Mesmo quando compila, o código pode exigir revisão de eixos, entrada, tempos e nomes de objetos.
 
+## Importar a gravidade da cena
+
+Escolha o arquivo `.unity` dentro de **Assets** no projeto local. O leitor procura `DynamicsManager.asset` ou `Physics2DSettings.asset` em **ProjectSettings**. Em 3D, ele inverte o sinal de Z como faz com as posições. Em 2D, importa X e Y e, quando há um valor válido, a [distância máxima por passo](Forcas-Acumuladas.md#limitar-a-distância-por-passo).
+
+Uma cena avulsa sem origem confirmada recebe gravidade Y de −9,81 m/s² e um aviso. O importador não herda eixos nem limites da cena usada como modelo. Verifique os avisos sobre intervalo e modo de simulação. A Somnium usa 60 passos por segundo. Com um intervalo de origem diferente, confira a posição dos corpos e a duração dos movimentos em jogo.
+
 ## Conferir a física de uma cena importada
 
 Em **Física e navegação**, selecione o corpo e confira o contorno antes de iniciar a simulação. Uma cena usa uma dimensão física. Se o lote combinar corpos 2D e 3D na mesma cena, a Somnium usa o modo 3D e avisa que excluiu as dobradiças 2D. Importe cenas separadas para manter as duas simulações independentes.

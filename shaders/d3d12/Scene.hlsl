@@ -34,7 +34,7 @@ cbuffer Object : register(b1) {
     float4 velocityGravity;
     float4 endColor;
 };
-static const uint Unlit = 1, Overlay = 8, PointFilter = 16, Particles = 32, Wrap = 64;
+static const uint Unlit = 1, Alpha = 2, Additive = 4, Overlay = 8, PointFilter = 16, Particles = 32, Wrap = 64;
 static const uint Backdrop = 512, Grid = 1024, Lagoon = 2048, NoReceive = 4096;
 static const uint DetailMaps = 1048576, Skybox = 134217728;
 static const uint SpriteLit = 268435456;
@@ -214,10 +214,26 @@ float visibility(float3 p, float3 n) {
 }
 
 // Modelo de microfacetas GGX para a luz solar e as luzes pontuais.
+// SOMNIUM_UNIVERSAL_LOBE_BEGIN
+// Ao polir a superfície, a largura mínima do reflexo é 1/128.
+float somUniversalLobe(float a2, float nh, float lh) {
+    float variance = max(a2, 1.0 / 16384.0);
+    float h2 = nh * nh;
+    float width = (1.0 - h2) + h2 * variance + 0.00001;
+    float view = max(0.1, lh * lh);
+    return variance / (view * width * width * (2.0 + 4.0 * sqrt(variance)));
+}
+// SOMNIUM_UNIVERSAL_LOBE_END
+
 float3 directLight(float3 base, float3 n, float3 v, float3 l, float3 energy, float a2, float metal) {
     float nl = saturate(dot(n, l)), nv = saturate(dot(n, v));
     float3 h = unit(l + v);
     float nh = saturate(dot(n, h)), vh = saturate(dot(v, h));
+    float3 f0 = lerp(float3(0.04, 0.04, 0.04), base, metal);
+    if (grainSettings.z == 1.0) {
+        float specular = somUniversalLobe(a2, nh, saturate(dot(l, h)));
+        return energy * nl * (0.96 * base * (1.0 - metal) + f0 * specular);
+    }
     // Em incidência normal d = a². Um piso fixo no denominador de D
     // invertia a intensidade do pico de GGX nas menores rugosidades.
     float d = max(a2, (1 - nh * nh) + nh * nh * a2);
@@ -225,7 +241,6 @@ float3 directLight(float3 base, float3 n, float3 v, float3 l, float3 energy, flo
     float gv = nl * sqrt(nv * nv * (1 - a2) + a2);
     float gl = nv * sqrt(nl * nl * (1 - a2) + a2);
     float geometry = 0.5 / max(gv + gl, 1e-6);
-    float3 f0 = lerp(float3(0.04, 0.04, 0.04), base, metal);
     float f = 1 - vh;
     float3 fresnel = f0 + (1 - f0) * (f*f*f*f*f);
     // Só a fração que atravessa a interface alimenta o lóbulo difuso.
@@ -289,22 +304,45 @@ float localVisibility(float3 delta, float3 receiver, LocalLight source) {
         visibility=lerp(visibility,1.0,smoothstep(.9,1.0,length(delta)/face.originFar.w));
     return lerp(1.0,visibility,saturate(source.cone.y));
 }
+// SOMNIUM_SPOT_CONE_BEGIN
+float somSpotCone(float edge, float signedInner, float angle) {
+    float inner = abs(signedInner);
+    if (inner <= edge) return step(edge, angle);
+    if (signedInner >= 0.0) return smoothstep(edge, max(edge + 1e-7, inner), angle);
+    float t = clamp((angle - edge) / (inner - edge), 0.0, 1.0);
+    return t * t;
+}
+// SOMNIUM_SPOT_CONE_END
+// SOMNIUM_LOCAL_RANGE_BEGIN
+// Distância e raio em metros. O alcance usa a distância geométrica,
+// sem o raio da fonte nem o piso numérico do denominador.
+float somLocalEnergy(float dist2, float reach, float profile, float power, float sourceCode) {
+    if (dist2 <= 0.0) return 0.0;
+    // 0 e 1 são os modos de sombra e ±2 é o expoente Web. A partir de 3,
+    // a magnitude guarda milímetros fracionários. O sinal pertence ao modo de cada renderizador.
+    float radius = abs(sourceCode) >= 3.0 ? (abs(sourceCode) - 3.0) * 0.001 : 0.025;
+    float radius2 = profile == 2.0 ? radius * radius : 0.0;
+    float floor2 = profile == 1.0 || profile == 2.0 ? 0.0001 : 0.01;
+    float energy = power / max(floor2, dist2 + radius2);
+    if (reach > 0.0) {
+        float q = clamp(dist2 / (reach * reach), 0.0, 1.0);
+        float fade = 1.0 - q * q;
+        energy *= fade * fade;
+    }
+    return energy;
+}
+// SOMNIUM_LOCAL_RANGE_END
 float3 localLighting(float3 position, float3 albedo, float3 n, float3 v, float a2, float metal,
                      float3 receiver, LocalLight light, bool projectShadows) {
     float3 delta = light.positionRange.xyz - position;
     float dist2 = dot(delta, delta);
-    float falloff = light.colorPower.w / max(0.01, dist2);
-    if (light.positionRange.w > 0) {
-        float q = dist2 / (light.positionRange.w * light.positionRange.w);
-        float fade = saturate(1 - q * q);
-        falloff *= fade * fade;
-    }
+    float falloff = somLocalEnergy(dist2, light.positionRange.w, grainSettings.z, light.colorPower.w, light.cone.w);
     if (falloff <= 0) return 0;
     float3 l = unit(delta);
     if (light.directionCutoff.w > 0) {
         float angle = dot(-l, unit(light.directionCutoff.xyz));
         float edge = light.directionCutoff.w;
-        falloff *= light.cone.x > edge ? smoothstep(edge, max(edge+1e-7,light.cone.x), angle) : step(edge, angle);
+        falloff *= somSpotCone(edge, light.cone.x, angle);
     }
     if (projectShadows && (falloff<=0 || dot(n,l)<=0)) return 0;
     [branch] if (projectShadows && light.cone.z>0 && !(flags & NoReceive))
@@ -521,6 +559,9 @@ float4 shadePixel(Varying i, bool projectShadows) {
     float4 diffuse = texel(i.uv) * i.tint;
     clip(diffuse.a - surface.y);
     if (flags & Overlay) return diffuse;
+    // No passe opaco o recorte é binário. O alfa decide a cobertura antes
+    // de escrever. Mistura e partículas precisam do valor fracionário.
+    if (surface.y > 0 && !(flags & (Alpha | Additive | Particles))) diffuse.a = 1.0;
     if (flags & 8192) return float4(0.018,0.062,0.095,1);
     if (flags & 32768) return float4(frac(i.uv),.05,1);
     if (flags & 65536) return float4((1-exp(-distance(eyeTime.xyz,i.worldPosition)*.048)).xxx,1);
@@ -599,9 +640,14 @@ float4 shadePixel(Varying i, bool projectShadows) {
         }
     }
     if (backgroundFog.w > 0) {
-        float depth = abs(viewProjection[3][3]) < 0.5 ? rcp(i.position.w) : distance(eyeTime.xyz, i.worldPosition);
+        // Em Direct3D o plano próximo é clip.z = 0. Normalize o plano para
+        // obter distância axial em metros, nas duas projeções e com a câmera rotacionada.
+        float4 plane = float4(viewProjection[0].z, viewProjection[1].z, viewProjection[2].z, viewProjection[3].z);
+        float depth = max(0.0, dot(plane, float4(i.worldPosition,1.0))) * rsqrt(max(dot(plane.xyz,plane.xyz),1e-16));
         float density = backgroundFog.w * depth;
-        float visibilityFog = exp(ground.w < 0 ? -density : -density * density);
+        // A exponencial simples usa o coeficiente de densidade em base 2
+        // da quadrática, convertido para exp pela raiz de ln(2).
+        float visibilityFog = exp(ground.w < 0 ? -density * 0.832554611 : -density * density);
         if (ground.w > 0)
             visibilityFog = saturate((backgroundFog.w - depth) / max(.001, backgroundFog.w - (ground.w - 1)));
         result = lerp(backgroundFog.rgb, result, visibilityFog);
@@ -770,6 +816,25 @@ float3 compositeColor(float2 uv, float timeSeconds) {
 }
 // SOMNIUM_GRADE_END
 
+// URP LDR, grade neutra de 32 amostras por eixo.
+// A interpolação bilinear do plano RG tem oito bits fracionários.
+// A fatia B é combinada em ponto flutuante. Valores não negativos.
+float3 somFloorHalf(float3 x) {
+    uint3 h = f32tof16(x);
+    return f16tof32(h - (uint3)(f16tof32(h) > x));
+}
+float3 somLdrKnot(float3 k) {
+    // Limite observado também nas grades de 16 e 64 amostras.
+    return min(253.0, round(255.0 * somFloorHalf(k / 31.0))) * (1.0 / 255.0);
+}
+float3 somLdrNeutral(float3 x) {
+    float3 scaled = saturate(x) * 31.0;
+    float3 cell = min(30.0, floor(scaled));
+    float3 t = scaled - cell;
+    t.xy = round(t.xy * 256.0) * (1.0 / 256.0);
+    return somFloorHalf(lerp(somLdrKnot(cell), somLdrKnot(cell + 1.0), t));
+}
+
 float4 PSExtract(ScreenVertex i) : SV_Target { return float4(extractGlow(i.uv),1); }
 float4 PSBlurX(ScreenVertex i) : SV_Target { return float4(blurGlow(i.uv,float2(screenTexel.z,0)),1); }
 float4 PSBlurY(ScreenVertex i) : SV_Target { return float4(blurGlow(i.uv,float2(0,screenTexel.w)),1); }
@@ -779,6 +844,12 @@ float selectedAt(float2 uv) {
 float4 PSComposite(ScreenVertex i) : SV_Target {
     float4 result;
     [branch] if (glare.w <= 0) result = baseMap.Load(int3(i.position.xy,0));
+    // A grade LDR só se aplica ao perfil URP confirmado com os demais ajustes neutros.
+    else if (grainSettings.z == 1.0 && grainSettings.w == 32.0 && glare.w == 1.0 && glare.x == 0.0 &&
+        all(grade.yzw == 0.0) && all(lens == 0.0) && all(film.rgb == 1.0) &&
+        film.w == 0.0 && all(balance.xy == 0.0) && mixRed.w == 0.0 &&
+        splitHighlights.w == 0.0 && grainSettings.y == 0.0)
+        result = float4(somLdrNeutral(sceneSample(i.uv) * exp2(grade.x)), 1);
     else result = float4(compositeColor(i.uv,eyeTime.w),1);
     // A Base já compôs todas as câmeras. Os realces do editor e a interface vêm depois.
     /*SOMNIUM_FULLSCREEN*/

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { Material, MeshBasicMaterial, MeshStandardMaterial } from 'three'
+import { Material, MeshBasicMaterial, MeshStandardMaterial, Vector4, type WebGLRenderer } from 'three'
 import source from '../shaders/Surface.hlsl'
 import { pixelHlsl, vertexHlsl } from './hlsl'
 import { webGraph } from './graph'
@@ -41,23 +41,49 @@ const compose = `
   diffuseColor = composeSurface(diffuseColor, surfaceTexel, surfaceTint, surfaceMask);
 `
 
-const fog = `
-  #if defined(USE_FOG) && defined(FOG_EXP2)
-    gl_FragColor.rgb = surfaceFog(gl_FragColor.rgb, fogColor, fogDensity, vFogDepth);
-  #else
-    #include <fog_fragment>
+// A cor da névoa do Three depende do alvo ativo. Guarde a cor linear e
+// misture antes da conversão para sRGB, inclusive no canvas sem pós-processamento.
+const finish = `
+  #ifdef USE_FOG
+    float depthFromNear = max(vFogDepth - sgFog.w, 0.0);
+    #ifdef FOG_EXP2
+      gl_FragColor.rgb = sgExponential
+        ? mix(sgFog.rgb, gl_FragColor.rgb, exp(-fogDensity * depthFromNear * 0.832554611))
+        : surfaceFog(gl_FragColor.rgb, sgFog.rgb, fogDensity, depthFromNear);
+    #else
+      float visibilityFog = clamp((fogFar-depthFromNear)/max(0.001, fogFar-fogNear), 0.0, 1.0);
+      gl_FragColor.rgb = mix(sgFog.rgb, gl_FragColor.rgb, visibilityFog);
+    #endif
   #endif
+  // Um pico acima do limite do alvo FP16 viraria infinito antes da curva fílmica.
+  gl_FragColor.rgb = min(gl_FragColor.rgb, vec3(65504.0));
 `
 
-const compile: Material['onBeforeCompile'] = (shader) => {
+// Os materiais da mesma vista compartilham o estado do renderizador.
+// O editor e a partida podem manter contextos ativos simultaneamente.
+const frame = () => ({
+  sgLightProfile: { value: 0 },
+  sgFog: { value: new Vector4() },
+  sgExponential: { value: false },
+})
+const frames = new WeakMap<WebGLRenderer, ReturnType<typeof frame>>()
+export function surfaceFrame(renderer: WebGLRenderer) {
+  let state = frames.get(renderer)
+  if (!state) frames.set(renderer, (state = frame()))
+  return state
+}
+
+const compile: Material['onBeforeCompile'] = (shader, renderer) => {
+  Object.assign(shader.uniforms, surfaceFrame(renderer))
   shader.vertexShader = vertexHlsl(source) + shader.vertexShader.replace('#include <project_vertex>', project)
   shader.fragmentShader =
-    pixelHlsl(source) +
+    pixelHlsl(source) + 'uniform vec4 sgFog;\nuniform bool sgExponential;\n' +
     localShadowFilter(shader.fragmentShader)
       .replace('#include <map_fragment>', compose)
       .replace('#include <color_fragment>', '')
       .replace('#include <alphamap_fragment>', '')
-      .replace('#include <fog_fragment>', fog)
+      .replace('#include <fog_fragment>', '')
+      .replace('#include <tonemapping_fragment>', finish + '$&')
 }
 
 export function applySurface(material: Material) {

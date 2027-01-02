@@ -49,6 +49,12 @@ $documentos = [Environment]::GetFolderPath('MyDocuments')
 .\Somnium.Editor.exe "$documentos\Somnium\Projetos\Meu primeiro salto.somnium"
 ```
 
+## Ajustar a gravidade
+
+Abra **Física e navegação** e ajuste os eixos da gravidade em m/s². Em cenas novas em branco, a gravidade aponta para baixo, com Y igual a −9,81. Para testar uma aceleração lateral uniforme, experimente X igual a 2 e mantenha Y. O ajuste afeta todos os corpos sujeitos à gravidade. Use **Desfazer** para recuperar o vetor anterior.
+
+Em 2D, **Limitar translação** controla a distância máxima em metros por passo. O valor inicial das cenas em branco é 100. O [guia de física](Contatos-e-Gravidade.md) explica como esse limite afeta os scripts.
+
 ## Primeira cena
 
 1. No Hub, escolha **Modelos → Prisma**, [experimente um estilo com F5](Modelos-e-estilos.md), dê um nome à cópia e clique em **Criar projeto**. Use **Novo projeto → Básicos** para começar com uma cena vazia em 2D ou 3D. O assistente aceita uma pasta ou um arquivo portátil.
@@ -120,4 +126,4 @@ P pausa ou continua. R reinicia durante a pausa ou no fim da partida. F8 alterna
 
 O código da Somnium está sob licença MIT. Você pode criar, modificar e distribuir a engine e seus jogos. Preserve os avisos das bibliotecas e verifique as licenças dos recursos que importar. Consulte o capítulo Compilar e modificar a Somnium para reproduzir a distribuição. O Hub e o editor funcionam sem conta, chave de licença ou serviço de assinatura.
 
-A Somnium tem formato próprio, uma API de C# chamada SomniumBehaviour e pacotes .somniumpack. Em Recursos > Importar da Unity, abra [pacotes .unitypackage](Pacote-Unity-Windows.md) e converta cenas em texto, prefabs e componentes compatíveis. Revise as diferenças de API e os avisos da conversão antes de jogar. Leia o capítulo [O que a Somnium 0.18.0 beta oferece no Windows](Recursos-e-limites-Windows.md) para conhecer os limites desta versão.
+A Somnium tem formato próprio, uma API de C# chamada SomniumBehaviour e pacotes .somniumpack. Em Recursos > Importar da Unity, abra [pacotes .unitypackage](Pacote-Unity-Windows.md) e converta cenas em texto, prefabs e componentes compatíveis. Revise as diferenças de API e os avisos da conversão antes de jogar. Leia o capítulo [O que a Somnium 0.19.0 beta oferece no Windows](Recursos-e-limites-Windows.md) para conhecer os limites desta versão.

@@ -133,7 +133,11 @@ export class SceneSet {
             const id = ids.get(layer.owner)
             if (!id) continue
             layer.owner = id
-          } else for (let k = 0; k < 3; ++k) layer.center[k] += offset[k]
+          } else {
+            for (let k = 0; k < 3; ++k) layer.center[k] += offset[k]
+            for (const shape of layer.additionalShapes ?? [])
+              for (let k = 0; k < 3; ++k) shape.center[k] += offset[k]
+          }
           this.volumeScenes.set(layer, part.id)
           volumes.push(layer)
         }

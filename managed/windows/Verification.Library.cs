@@ -18,6 +18,105 @@ internal sealed partial class Hub
         check(page == HubPage.Projects && File.Exists(path), "O botão Criar projeto grava o índice e volta à biblioteca");
         return path;
     }
+    internal void VerifyProjectAccess(Action<bool, string> check, Action<string> paint, string output)
+    {
+        string profile = app.Documents;
+        if (!DesktopLauncher.Offscreen || Path.GetFullPath(profile) != Path.GetFullPath(Path.Combine(output, "Perfil")))
+            throw new IOException("O teste de disponibilidade exige um perfil isolado.");
+        string area = Path.Combine(output, "Locais");
+        var source = Read(Library("space.somnium"));
+        string file = HubProjects.Create(profile, source, "Projeto em trânsito", area, false);
+        string other = HubProjects.Create(profile, source, "Outro projeto", area, false);
+        string tree = HubProjects.Create(profile, source, "Projeto em pasta", area, true);
+        HubProject Find(string path) => RecentProjects.List(profile).Single(p => p.Path == path);
+        static bool Refused(Action action)
+        {
+            try { action(); return false; }
+            catch (IOException) { return true; }
+        }
+
+        string extended = file.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + file[2..] : @"\\?\" + file;
+        File.WriteAllText(file + ".lock", "resíduo sem editor");
+        using var owner = new Form();
+        using var visitor = new Form();
+        using (var lease = WindowInstance.TryAcquire(ProjectRequest.Key(file), owner))
+        {
+            using var duplicate = WindowInstance.TryAcquire(ProjectRequest.Key(extended), visitor);
+            check(lease != null && duplicate == null && !DesktopLauncher.NeedsEditor(extended),
+                "O caminho estendido não abre um segundo editor, mesmo antes de criar a janela");
+            check(DesktopLauncher.NeedsEditor(other), "Arquivos diferentes têm reservas independentes");
+            owner.Dispose();
+            check(DesktopLauncher.NeedsEditor(file) && File.Exists(file + ".lock"), "Liberar a janela dispensa apagar marcas antigas");
+        }
+        using (var exclusive = File.Open(file, FileMode.Open, FileAccess.Read, FileShare.None))
+            check(Find(file).Access == ProjectAccess.Unreadable, "Uma entrada recente não mascara um arquivo sem acesso");
+        check(!Find(file).Unavailable, "O próximo carregamento reconhece a volta do acesso");
+        string originalText = File.ReadAllText(other);
+        File.WriteAllText(other, "{}");
+        check(Find(other).Access == ProjectAccess.Unreadable, "Registro conhecido com conteúdo inválido continua identificável");
+        File.WriteAllText(other, originalText);
+
+        var folder = new ProjectTree(Path.GetDirectoryName(tree)!);
+        string initial = folder.Resolve(Read(tree)["files"].Item("scenes", source.S("start"))!.S("path"));
+        File.Move(initial, initial + ".ausente");
+        check(Find(tree).Access == ProjectAccess.Unreadable, "A cena inicial ausente invalida a disponibilidade mesmo com o índice intacto");
+        File.Move(initial + ".ausente", initial);
+        check(!Find(tree).Unavailable, "A cena inicial restaurada volta a aparecer");
+
+        Pref.Stars.Add(RecentProjects.Hash(file));
+        Pref.SetTags(file, "Roteiro, Protótipo");
+        app.SavePreferences();
+        string moved = Path.Combine(area, "Outro local.somnium");
+        byte[] original = File.ReadAllBytes(file);
+        File.Move(file, moved);
+        var old = Find(file);
+        using (var busy = WindowInstance.TryAcquire(ProjectRequest.Key(file), visitor))
+            check(busy != null && Refused(() => RecentProjects.Relink(profile, Pref, old, moved)),
+                "Uma reserva feita após a consulta também impede a troca do registro");
+        check(old.Access == ProjectAccess.Missing && !old.Open && Refused(() => DesktopLauncher.NeedsEditor(file)),
+            "Um arquivo movido continua visível sem iniciar um editor vazio");
+        check(Refused(() => RecentProjects.Relink(profile, Pref, old, other)) && Find(file).Unavailable && Pref.Starred(file),
+            "Escolher outro projeto não troca o vínculo nem os favoritos");
+        RecentProjects.Hide(profile, file);
+        check(!RecentProjects.List(profile).Any(p => p.Path == file), "Ocultar também funciona com o disco ausente");
+        RecentProjects.Hide(profile, file, false);
+        var size = app.ClientSize;
+        bool cards = Pref.Cards;
+        Projects(); projectFilter = "Indisponíveis"; Pref.Cards = false;
+        app.ClientSize = new Size(900, 580);
+        paint("hub-indisponivel-lista");
+        check(Filtered().Single().Path == file && hits.All(h => h.label != "version-" + file) &&
+            Shortcut(Keys.Home) && !Shortcut(Keys.F2) && !Shortcut(Keys.Delete) && !Shortcut(Keys.Control | Keys.D),
+            "Indisponíveis não permitem renomear, excluir, duplicar ou trocar a versão");
+        Pref.Cards = true;
+        paint("hub-indisponivel-grade");
+        check(hits.Any(h => h.label == file), "O cartão para localizar o projeto continua acessível");
+        Pref.Cards = cards; app.ClientSize = size;
+        Pref.SetTags(moved, "Produção, roteiro");
+        RecentProjects.Relink(profile, Pref, old, moved);
+        var prefs = HubPreferences.Load(profile);
+        check(!Find(moved).Unavailable && Find(moved).SavedEditor == VersionName &&
+            !RecentProjects.List(profile).Any(p => p.Path == file) && File.ReadAllBytes(moved).SequenceEqual(original),
+            "Localizar o original preserva o conteúdo e o editor de gravação sem duplicar o registro");
+        check(prefs.Starred(moved) && !prefs.Starred(file) && prefs.TagsFor(file).Length == 0 &&
+            prefs.TagsFor(moved).SequenceEqual(["Produção", "roteiro", "Protótipo"]),
+            "Favorito e etiquetas acompanham o projeto localizado");
+        Pref.Stars.Remove(RecentProjects.Hash(moved)); Pref.Labels.Remove(RecentProjects.Hash(moved)); app.SavePreferences();
+        string next = Path.Combine(area, "Projeto em outra pasta");
+        Directory.Move(folder.DirectoryName, next);
+        var absent = Find(tree);
+        string manifest = Path.Combine(next, ProjectTree.Entry);
+        Pref.SetTags(tree, "Original");
+        Pref.SetTags(manifest, "Um, Dois, Três, Quatro, Cinco");
+        check(!RecentProjects.Relink(profile, Pref, absent, next) && Pref.TagsFor(manifest).Length == 5 &&
+            Pref.TagsFor(tree).Single() == "Original", "Preservar os dois conjuntos e sinalizar se não couberem juntos");
+        Pref.Labels.Remove(RecentProjects.Hash(manifest)); Pref.Labels.Remove(RecentProjects.Hash(tree)); app.SavePreferences();
+        check(absent.Access == ProjectAccess.Missing && Find(manifest).IsFolder && !Find(manifest).Unavailable &&
+            !RecentProjects.List(profile).Any(p => p.Path == tree), "Localizar a pasta pela identidade do manifesto");
+        foreach (string item in new[] { moved, manifest, other }) RecentProjects.Hide(profile, item);
+        Projects();
+    }
+
     internal void VerifyManagement(Action<bool, string> check, Action<string> paint, string first, string opened, string output)
     {
         string profile = app.Documents, store = app.ProjectFolder;
@@ -36,6 +135,7 @@ internal sealed partial class Hub
             using var bmp = new Bitmap(Width, Height);
             DrawToBitmap(bmp, ClientRectangle);
         }
+        VerifyProjectAccess(check, paint, output);
         Block(() => HubTrash.Send(app, profile, Find(opened)), "A lixeira protege projetos abertos em outro editor");
         Block(() => HubProjects.Rename(app, profile, Find(opened), "Outro título"), "Renomear não disputa o arquivo com outro editor");
         Block(() => HubProjects.Target(store, "../externo", true), "Nomes de projeto não permitem sair da pasta");

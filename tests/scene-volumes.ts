@@ -74,6 +74,67 @@ test('Cenas · prévia remapeia IDs, desloca uma vez e preserva a ordem dos volu
   assert.deepEqual(p, before)
 })
 
+test('Volumes · a união usa a menor distância e aplica o peso uma vez após salvar e reabrir', () => {
+  const { p, main, free } = fixture()
+  const v: Volume = {
+    ...free('Salas'),
+    center: vec(),
+    boxSize: vec(2, 2, 2),
+    falloff: 2,
+    quadraticFalloff: true,
+    exposure: 4,
+    weight: 0.5,
+    additionalShapes: [
+      { center: vec(6), radius: 1 },
+      { center: vec(6, 6), boxSize: vec(4, 1, 1), boxRotation: vec(0, 0, 90) },
+      { center: vec(), radius: 1 },
+    ],
+  }
+  main.volumes = [v]
+  const [saved] = validate(JSON.parse(JSON.stringify(p))).scenes[0].volumes!
+  assert.deepEqual(saved.additionalShapes, v.additionalShapes)
+  const sample = (x: number, y = 0) => blendVolumes([saved], new Vector3(x, y, 0))?.grade.x ?? 0
+  assert.equal(sample(0), 2)
+  assert.equal(sample(2), 1.5)
+  assert.equal(sample(3), 0)
+  assert.equal(sample(4), 1.5)
+  assert.equal(sample(6), 2)
+  assert.equal(sample(6, 7.5), 2)
+  assert.equal(sample(7.5, 6), 1.5)
+  saved.quadraticFalloff = false
+  assert.equal(sample(4.5), 1.6875)
+  saved.falloff = 0
+  assert.equal(sample(5), 2)
+  assert.equal(sample(4.999), 0)
+  saved.local = false
+  assert.equal(sample(100), 2)
+  v.additionalShapes = [{ center: vec() }]
+  assert.throws(() => validate(p))
+  v.additionalShapes = [{ center: vec(), radius: -1 }]
+  assert.throws(() => validate(p))
+})
+
+test('Volumes · formas extras acompanham o dono ou o deslocamento de cena, uma vez', () => {
+  const { p, main, layer, free } = fixture()
+  const linked = layer.volumes![1]
+  linked.additionalShapes = [{ center: vec(8), radius: 1 }]
+  const loose = free('Solto')
+  loose.additionalShapes = [{ center: vec(9), radius: 1 }]
+  layer.volumes = [linked, loose]
+  main.additive = [{ scene: layer.id, offset: vec(10) }]
+  const composed = new ScenePreview().compose(main, p)
+  const [, attached, detached] = composed.volumes!
+  assert.deepEqual(detached.additionalShapes![0].center, vec(19))
+  assert.deepEqual(loose.additionalShapes![0].center, vec(9))
+  assert.deepEqual(attached.additionalShapes![0].center, vec(8))
+  const world = new Matrix4().makeScale(2, 1, 1).setPosition(13, 0, 0)
+  const sample = (x: number, active = true) =>
+    blendVolumes([attached], new Vector3(x, 0, 0), 65535, () => ({ world, active, layer: 0 }))?.grade.x ?? 0
+  assert.equal(sample(25), 1)
+  assert.equal(sample(25.01), 0)
+  assert.equal(sample(23, false), 0)
+})
+
 test('Cenas · limite de edição protege a principal e todas as composições que usam a cena', () => {
   const { p, main, layer, free } = fixture()
   const other = scene('Noite', '3D')

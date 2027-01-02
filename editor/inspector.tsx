@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { Popup } from './menu'
 import { useMenus } from './menu'
 import { componentMenus } from './inspector-actions'
@@ -16,7 +17,9 @@ import { SpriteLayers } from './sprite-layers'
 import { behaviors, parameters } from '../extensions'
 import { Camera, CodeXml, Globe2, Move3D, PackagePlus, Plus, X, Clapperboard, Paintbrush, Sun } from 'lucide-react'
 import type { Component, Project, Scene, Entity, Vec, Rule } from '../engine/model'
-import { activeBaseCamera, actions, defaults, events, isBaseCamera, part, shapes, subtree } from '../engine/model'
+import {
+  activeBaseCamera, actions, defaults, defaultSourceRadius, events, isBaseCamera, maxSourceRadius, part, shapes, subtree,
+} from '../engine/model'
 import { VolumeControls } from './volume-controls'
 import { CameraFields } from './camera-fields'
 import { removeFromStacks } from './camera-stack'
@@ -243,6 +246,63 @@ function SolarPosition({ value, change }: { value: Vec; change: (rotation: Vec) 
     </Field>
   )
 }
+function ScenePhysics({ scene, edit }: { scene: Scene; edit: Props['edit'] }) {
+  const lastLimit = useRef(100)
+  const flat = scene.mode === '2D'
+  const axis = (key: 'gravityX' | 'gravity' | 'gravityZ', name: string) => {
+    const label = 'Gravidade ' + name
+    return (
+      <Field label={label} title={'Aceleração no eixo ' + name + ' em m/s²'}>
+        <Num
+          label={label}
+          precision={7}
+          step={0.01}
+          value={scene[key] ?? 0}
+          change={(value) => edit((s) => { s[key] = value }, 'scene.' + key)}
+        />
+      </Field>
+    )
+  }
+  return (
+    <Section title="Física da cena" icon={Move3D}>
+      {axis('gravityX', 'X')}
+      {axis('gravity', 'Y')}
+      {!flat && axis('gravityZ', 'Z')}
+      {flat && (
+        <Field label="Limitar translação" title="Limita o deslocamento total de cada corpo 2D por passo de física.">
+          <input
+            type="checkbox"
+            checked={scene.maxTranslationSpeed2D !== undefined}
+            onChange={(event) => {
+              const enabled = event.target.checked
+              if (!enabled) lastLimit.current = scene.maxTranslationSpeed2D ?? 100
+              edit((s) => {
+                if (enabled) s.maxTranslationSpeed2D = lastLimit.current
+                else delete s.maxTranslationSpeed2D
+              })
+            }}
+          />
+        </Field>
+      )}
+      {flat && scene.maxTranslationSpeed2D !== undefined && (
+        <Field
+          label="Máx. por passo (m)"
+          title="Distância máxima por passo. A 60 Hz, 1 metro por passo equivale a 60 m/s."
+        >
+          <Num
+            label="Máx. por passo (m)"
+            min={0.0001}
+            max={3.4028234663852886e38}
+            precision={7}
+            value={scene.maxTranslationSpeed2D}
+            change={(value) => edit((s) => { s.maxTranslationSpeed2D = value }, 'scene.maxTranslationSpeed2D')}
+          />
+        </Field>
+      )}
+    </Section>
+  )
+}
+
 export function Inspector({
   s,
   p,
@@ -324,6 +384,23 @@ export function Inspector({
     if ((k === 'eye' || k === 'sensitivity') && e?.controller?.mode !== 'first') return null
     if (k === 'pipelineData') return null
     if (c === 'light') {
+      if (k === 'sourceRadius') {
+        if (s.mode !== '3D' || (e?.light?.type !== 'point' && e?.light?.type !== 'spot')) return null
+        const label = 'Raio HDRP (m)'
+        return (
+          <Field key={key} label={label} title="Raio da fonte em metros no perfil HDRP. O padrão é 0,025 m.">
+            <Num
+              label={label}
+              value={e.light.sourceRadius ?? defaultSourceRadius}
+              min={0}
+              max={maxSourceRadius}
+              step={0.001}
+              precision={6}
+              change={ch}
+            />
+          </Field>
+        )
+      }
       if ((k === 'shadowStrength' || k === 'hardShadows') && (!e?.light?.shadows || !['sun','spot','point'].includes(e.light.type))) return null
       if (k === 'shadows' && e?.light?.type === 'ambient') return null
       if ((k === 'spotAngle' || k === 'penumbra') && e?.light?.type !== 'spot') return null
@@ -644,7 +721,7 @@ export function Inspector({
               onChange={(ev) => change('scene', 'name', ev.target.value)}
             />
           </Field>
-          {(['camera', 'background', 'ambient', 'power', 'fog', 'gravity'] as const).map((k) =>
+          {(['camera', 'background', 'ambient', 'power', 'fog'] as const).map((k) =>
             property('scene', k, s[k]),
           )}
           {property('scene', 'sky', s.sky ?? 'clear')}
@@ -660,6 +737,7 @@ export function Inspector({
             {p.start === s.id ? 'Cena inicial' : 'Definir como cena inicial'}
           </button>
         </Section>
+        <ScenePhysics key={'physics.' + s.id} scene={s} edit={edit} />
         {s.sky === 'skybox' && (
           <Section title="Skybox" icon={Sun}>
             {property('scene', 'sun', assigned?.id ?? '')}
@@ -923,6 +1001,7 @@ export function Inspector({
               ) : (
                 Object.entries(key === 'light' && e.light ? {
                   ...e.light,
+                  sourceRadius: e.light.sourceRadius,
                   spotAngle: e.light.spotAngle ?? 120,
                   penumbra: e.light.penumbra ?? 0,
                   shadowStrength: e.light.shadowStrength ?? 1,

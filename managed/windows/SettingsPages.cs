@@ -286,24 +286,74 @@ internal sealed partial class SettingsDialog
 
     void Physics()
     {
-        Section("Gravidade da cena", 14);
-        var gravity = Number("Aceleração no eixo Y", Scene, "gravity", 53, -1_000_000, 1_000_000, 4, .1m);
-        page.Add(Command("Sem gravidade", 118, () => gravity.Value = 0), FieldX, 96);
-        page.Add(Command("Terra (−9,81)", 112, () => gravity.Value = -9.81m), FieldX + 125, 96);
-        page.Add(Command("Padrão (−22)", 114, () => gravity.Value = -22), FieldX + 244, 96);
-        Describe("Valores negativos aceleram para baixo. Use zero para uma cena sem gravidade.", 142);
+        bool flat = Scene.S("mode") == "2D";
+        Section("Gravidade da cena (m/s²)", 14);
+        var x = Number("Gravidade X", Scene, "gravityX", 50, -1_000_000, 1_000_000, 4, .1m);
+        var y = Number("Gravidade Y", Scene, "gravity", 81, -1_000_000, 1_000_000, 4, .1m);
+        var z = flat ? null : Number("Gravidade Z", Scene, "gravityZ", 112, -1_000_000, 1_000_000, 4, .1m);
+        void Preset(decimal value)
+        {
+            x.Value = 0;
+            y.Value = value;
+            if (z != null) z.Value = 0;
+        }
+        int presets = flat ? 116 : 147;
+        page.Add(Command("Sem gravidade", 118, () => Preset(0)), FieldX, presets);
+        page.Add(Command("Terra (−9,81)", 112, () => Preset(-9.81m)), FieldX + 125, presets);
+        page.Add(Command("Clássica (−22)", 114, () => Preset(-22)), FieldX + 244, presets);
+        Describe("Os atalhos ajustam Y e zeram os demais eixos da cena.", presets + 32);
         var all = page.Add(Command("Usar em todas as cenas…", 193, () =>
         {
-            if (MessageBox.Show(this, $"Aplicar a gravidade {gravity.Value:G} a todas as cenas?",
+            string axes = $"X = {x.Value:G}, Y = {y.Value:G}" + (z == null ? "" : $", Z = {z.Value:G} em 3D");
+            if (MessageBox.Show(this, $"Aplicar a gravidade ({axes}) a todas as cenas?",
                 "Gravidade", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-            foreach (var scene in Project.Objects("scenes")) scene["gravity"] = (double)gravity.Value;
+            foreach (var scene in Project.Objects("scenes"))
+            {
+                if (scene == Scene) continue;
+                scene["gravity"] = Scene.N("gravity");
+                if (Scene.N("gravityX") != 0 || scene["gravityX"] != null) scene["gravityX"] = Scene.N("gravityX");
+                if (!flat && scene.S("mode") == "3D" && (Scene.N("gravityZ") != 0 || scene["gravityZ"] != null))
+                    scene["gravityZ"] = Scene.N("gravityZ");
+            }
             Note("Gravidade ajustada em todas as cenas. Use Aplicar para confirmar.");
-        }), FieldX, 188);
+        }), FieldX, presets + 65);
         all.Enabled = Project.A("scenes").Count > 1;
-        Section("Componentes da cena", 254);
+        if (flat)
+        {
+            var source = Scene;
+            Section("Translação 2D", 222);
+            var limit = page.Add(new CheckBox
+            {
+                Name = "limitTranslation", AutoSize = true, Text = "Limitar translação",
+                ForeColor = Chrome.Light, Font = Face(12.5f), Checked = source[PhysicsScene.Speed] != null
+            }, 23, 257);
+            Tips.SetToolTip(limit, PhysicsScene.LimitTip);
+            var speed = page.Add(PhysicsScene.SpeedInput(source, 166, Chrome.Split, Chrome.Light,
+                value => source[PhysicsScene.Speed] = value), FieldX, 255);
+            speed.Enabled = limit.Checked;
+            page.Add(Caption(PhysicsScene.SpeedLabel, 153, 24, Chrome.Text, 12.5f), FieldX + 178, 254);
+            var hint = Describe("", 284);
+            void UpdateHint()
+            {
+                hint.Text = limit.Checked ? PhysicsScene.SpeedHint(source.N(PhysicsScene.Speed)) :
+                    "A cena está sem limite de translação.";
+                Tips.SetToolTip(hint, hint.Text);
+            }
+            speed.TextChanged += (_, _) => UpdateHint();
+            limit.CheckedChanged += (_, _) =>
+            {
+                PhysicsScene.LimitTranslation(source, limit.Checked);
+                speed.Enabled = limit.Checked;
+                if (limit.Checked) speed.Text = source.N(PhysicsScene.Speed).ToString("G", CultureInfo.CurrentCulture);
+                UpdateHint();
+            };
+            UpdateHint();
+        }
+        int components = flat ? 320 : 258;
+        Section("Componentes da cena", components);
         int bodies = Scene.Objects("entities").Count(e => e["collider"].S("type") == "dynamic");
         int colliders = Scene.Objects("entities").Count(e => e["collider"] != null);
-        Describe($"{bodies} corpos dinâmicos     ·     {colliders} colisores", 295);
-        Describe("Ajuste o comportamento de cada corpo e colisor no Inspetor.", 327);
+        Describe($"{bodies} corpos dinâmicos     ·     {colliders} colisores", components + 36);
+        Describe("Ajuste o comportamento de cada corpo e colisor no Inspetor.", components + 66);
     }
 }

@@ -31,7 +31,7 @@ internal sealed partial class Hub : Surface
     bool revealChosen, revealSelection;
     string[] visibleIds = [];
     static readonly string[] orders = ["Recentes", "Nome A–Z", "Nome Z–A", "Modificados"];
-    internal static readonly string[] Filters = ["", "2D", "3D", "Pasta", "Portátil", "Abertos"];
+    internal static readonly string[] Filters = ["", "2D", "3D", "Pasta", "Portátil", "Abertos", "Indisponíveis"];
     static readonly string[] categories = ["", "Básicos", "Exemplos", "Estudos", "Meus"];
     internal Hub(HubWindow owner)
     {
@@ -183,6 +183,8 @@ internal sealed partial class Hub : Surface
         if (page != HubPage.Create) { duplicate = chosen = null; }
         Focus(); LoadRecents();
     }
+    internal bool Available(string path) =>
+        recents.Any(p => !p.Unavailable && p.Path.Equals(path, StringComparison.OrdinalIgnoreCase));
     internal void LoadRecents()
     {
         ReloadTemplates();
@@ -250,7 +252,8 @@ internal sealed partial class Hub : Surface
     List<HubProject> Filtered()
     {
         var items = recents.Where(p => (!favorites || Pref.Starred(p.Path)) &&
-            (projectFilter == "" || projectFilter == p.Mode || projectFilter == p.Format || (projectFilter == "Abertos" && p.Open)) &&
+            (projectFilter == "" || projectFilter == p.Mode || projectFilter == p.Format || (projectFilter == "Abertos" && p.Open)
+                || (projectFilter == "Indisponíveis" && p.Unavailable)) &&
             (projectTag == null || HasTag(p)) &&
             MatchesProject(p)).OrderByDescending(p => Pref.FavoritesFirst && Pref.Starred(p.Path));
         return (Pref.Order switch
@@ -323,14 +326,14 @@ internal sealed partial class Hub : Surface
         if (page == HubPage.Projects && project != null)
         {
             // A roda pode ter levado a seleção para fora da área visível.
-            if (key is (Keys.F2 or Keys.Delete) && (!keyboard || project.Open ||
+            if (key is (Keys.F2 or Keys.Delete) && (!keyboard || project.Open || project.Unavailable ||
                 !hits.Any(h => h.label == target && h.area.Width > 0 && h.area.Height > 0))) return false;
             Action? command = key switch
             {
-                Keys.Enter => () => app.OpenFile(project.Path),
+                Keys.Enter => () => app.OpenRecent(project),
                 Keys.F2 => () => app.RenameTitle(project),
                 Keys.Delete => () => app.DeleteProject(project),
-                Keys.Control | Keys.D => () => Duplicate(project),
+                Keys.Control | Keys.D when !project.Unavailable => () => Duplicate(project),
                 Keys.Control | Keys.B => () => app.Favorite(project),
                 Keys.Apps => () => MenuFor(project, new Point(Width / 2, Height / 2)),
                 _ => null
@@ -372,6 +375,15 @@ internal sealed partial class Hub : Surface
     void MenuFor(HubProject p, Point point)
     {
         selected = p.Path; keyboard = true; Invalidate();
+        if (p.Unavailable)
+        {
+            Popup(point,
+                (p.Open ? "Voltar ao editor" : p.AccessAction, () => app.OpenRecent(p)),
+                ("Atualizar lista     F5", LoadRecents),
+                ("Copiar caminho", () => Clipboard.SetText(p.Location)),
+                ("Remover da lista", () => app.HideProject(p)));
+            return;
+        }
         Popup(point,
             (p.Open ? "Voltar ao editor" : "Abrir no editor", () => app.OpenFile(p.Path)),
             ("Abrir com versão…", p.Open ? null : () => ChooseVersion(p, point)),

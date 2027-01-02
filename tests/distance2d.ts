@@ -299,3 +299,31 @@ test('Distância 2D · SyncTransforms separa pose física, transformação pende
         Game.Win();
     }`)
 })
+
+test('Distância 2D · disco e face alinhados preservam as testemunhas, a normal e o sinal no limiar', () => {
+  run(`
+    void Start() {
+        var disk = (CircleCollider2D)Shape("A");
+        var box = (BoxCollider2D)Shape("Outra");
+        disk.radius = .2f;
+        foreach (var axis in new [] { Vector2.right, Vector2.up, Vector2.left, Vector2.down }) {
+            box.size = axis.x == 0 ? new Vector2(4,.2f) : new Vector2(.2f,4);
+            Physics2D.SyncTransforms();
+            ColliderDistance2D Probe(float x) {
+                var ab = Physics2D.Distance(disk,axis*x,0,box,axis*.8f,0);
+                var ba = Physics2D.Distance(box,axis*.8f,0,disk,axis*x,0);
+                Check(ab.isValid && ba.isValid && ab.distance == ba.distance, "ordem");
+                Check(ab.isOverlapped == (ab.distance < 0) && ab.isOverlapped == ba.isOverlapped, "sinal");
+                Check(ab.normal == (ab.distance > 0 ? -axis : axis) && ab.normal == -ba.normal, "normal");
+                Check(ab.pointA == ba.pointB && ab.pointB == ba.pointA, "pontos");
+                Check(Vector2.Dot(ab.pointA,axis) == x+.2f && Vector2.Dot(ab.pointB,axis) == .69f, "face");
+                return ab;
+            }
+            Check(Probe(0).distance == .48999998f, "separação");
+            Check(Probe(.75f).distance == -.26f && Probe(.625560045f).distance == -.135560036f, "penetração");
+            Check(Probe(.48999998f).distance > 0 && Probe(.49f).distance == 0 &&
+                  Probe(.49000004f).distance < 0, "vizinhos da tangência");
+        }
+        Game.Win();
+    }`)
+})

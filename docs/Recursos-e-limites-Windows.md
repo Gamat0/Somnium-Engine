@@ -1,4 +1,4 @@
-# O que a Somnium 0.18.0 beta oferece no Windows
+# O que a Somnium 0.19.0 beta oferece no Windows
 
 A Somnium é uma engine independente para jogos 2D e 3D. Abre, edita, testa e exporta projetos na máquina do autor, sem conta, mensalidade ou royalties da Somnium. O código, os exemplos e os ícones originais estão sob licença MIT. Preserve os avisos de autoria, confira os termos das dependências e escolha licenças apropriadas para os recursos que adicionar.
 
@@ -50,6 +50,9 @@ A Somnium é uma engine independente para jogos 2D e 3D. Abre, edita, testa e ex
 4. Confira a cena exportada nos destinos desejados. Os renderizadores, as fontes e o áudio podem produzir diferenças visuais e sonoras entre Windows e Web.
 
 ## Onde a experiência muda
+
+- Uma cena em branco começa com [gravidade](Contatos-e-Gravidade.md) de −9,81 m/s² em Y. Edite os eixos em **Física e navegação**. A frequência de simulação é de 60 Hz. O limite 2D é uma distância por passo. O repouso automático cobre apenas corpos isolados e totalmente parados.
+- Câmeras identificadas na [importação](Pipeline-da-Unity-Windows.md) podem usar um perfil de iluminação e gradação. A aparência de superfícies brilhantes e bordas depende da amostragem, do formato da imagem e do adaptador.
 
 - O conversor lê [pacotes .unitypackage](Pacote-Unity-Windows.md), arquivos .unity, .prefab, .mat e perfis .asset em texto e adapta scripts C# compatíveis. Cenas e prefabs serializados em formato binário ficam de fora. Os scripts usam a API da Somnium. A engine não executa as bibliotecas UnityEngine ou UnityEditor.
 - O grafo de materiais e os volumes têm opções próprias. É possível converter materiais e volumes compatíveis de Built-in, URP e HDRP para dados da Somnium. A conversão não executa pipelines, pacotes ou passes personalizados da Unity. A iluminação local no Windows aceita até 256 fontes. Além do sol, até dois holofotes e uma luz pontual por câmera podem [projetar sombras](Sombras-locais-D3D12.md). Não há um sistema completo de iluminação global pré-calculada.

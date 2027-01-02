@@ -137,6 +137,11 @@ internal sealed partial class Studio
                 lamp["color"] = light.ColorOf("m_Color");
                 lamp["power"] = Math.Clamp(light.Num("m_Intensity", 1), 0, 1e5f);
                 lamp["range"] = Math.Clamp(light.Num("m_Range", 10), .01f, 1e6f);
+                // O raio da fonte local pode ser zero. A ausência do campo
+                // mantém o padrão do perfil e não muda luzes direcionais.
+                float radius = light.Num("m_ShapeRadius", -1);
+                if (light.Num("m_Type", -1) is 0 or 2 && radius is >= 0 and <= 1000)
+                    lamp["sourceRadius"] = radius;
                 lamp["shadows"] = light.Num("shadowType") > 0;
                 if (light.Num("shadowType") == 1) lamp["hardShadows"] = true;
                 if (light.Fields.ContainsKey("shadowStrength"))
@@ -145,8 +150,11 @@ internal sealed partial class Studio
                 if (kind == "spot")
                 {
                     var angle = Math.Clamp(light.Num("m_SpotAngle", 30), 1, 178);
+                    var inner = light.Num("m_InnerSpotAngle", float.NaN);
                     lamp["spotAngle"] = angle;
-                    lamp["penumbra"] = 1 - Math.Clamp(light.Num("m_InnerSpotAngle", angle * .8f) / angle, 0, 1);
+                    // Sem ângulo interno declarado, mantenha a aproximação das importações antigas.
+                    if (inner >= 0) lamp["quadraticSpot"] = true;
+                    lamp["penumbra"] = 1 - Math.Clamp((float.IsFinite(inner) ? inner : angle * .8f) / angle, 0, 1);
                 }
                 if (light.Num("m_Type") > 2) Note("Luz de área convertida em fonte pontual.");
                 obj["light"] = lamp;

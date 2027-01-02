@@ -62,6 +62,6 @@ A sessão usa IPv4 local, com um anfitrião e até três convidados. Não há se
 Após `npm.cmd run native`, use `node tests/windows-multiplayer.mjs` para verificar o protocolo, a rejeição de credenciais, as quatro vagas, a pausa, o reinício e os controles. O comando abaixo abre instâncias de teste em loopback e registra trajetórias, placar e imagens em uma pasta nova. Acrescente `--squad` para três convidados, `--warp` para rasterização por software ou `--ship` para exportar o projeto, o HTML e o Player Windows. Repita a prova com `Windows/Jogar.exe` exportado em outra pasta de resultados.
 
 ```powershell
-$exe = Resolve-Path 'dist/Windows-0.18.0/Somnium.exe'
+$exe = Resolve-Path 'dist/Windows-0.19.0/Somnium.exe'
 Start-Process -FilePath $exe -WindowStyle Hidden -ArgumentList ('--test "' + $PWD + '/build/partida" --network-checks --squad') -Wait
 ```

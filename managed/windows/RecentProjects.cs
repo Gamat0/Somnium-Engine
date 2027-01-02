@@ -4,9 +4,14 @@ using System.Text;
 
 namespace Somnium.Windows;
 
+internal enum ProjectAccess { Available, Missing, Unreadable }
+
 internal sealed record HubProject(string Path, string Name, string Mode, string Template, string Version,
-    int Scenes, DateTime Opened, DateTime Modified, bool Open, string? Preview, string SavedEditor = "")
+    int Scenes, DateTime Opened, DateTime Modified, bool Open, string? Preview, string SavedEditor = "",
+    ProjectAccess Access = ProjectAccess.Available)
 {
+    internal bool Unavailable => Access != ProjectAccess.Available;
+    internal string AccessAction => Access == ProjectAccess.Missing ? "Localizar…" : "Verificar";
     internal bool IsFolder => ProjectTree.Matches(Path);
     internal string Location => IsFolder ? System.IO.Path.GetDirectoryName(Path)! : Path;
     internal string Format => IsFolder ? "Pasta" : "Portátil";
@@ -44,14 +49,12 @@ internal static class RecentProjects
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Debug.WriteLine(ex.Message); }
         }
     }
-    internal static void Hide(string documents, string path)
+    internal static void Hide(string documents, string path, bool hidden = true)
     {
-        var meta = PreviousEntry(documents, path);
-        Write(Entry(documents, path), new
-        {
-            path, hidden = true, projectId = meta.S("projectId"), savedEditor = meta.S("savedEditor"),
-            modified = meta.S("modified"), length = meta.S("length")
-        });
+        var meta = PreviousEntry(documents, path) ?? new JsonObject();
+        meta["path"] = path;
+        meta["hidden"] = hidden;
+        Write(Entry(documents, path), meta);
     }
     // O campo version do documento pertence ao jogo. Registre o editor que gravou
     // esta revisão só no perfil local e nunca deduza a origem pela versão em execução.
@@ -79,7 +82,7 @@ internal static class RecentProjects
         var meta = PreviousEntry(documents, file.FullName);
         return meta.S("projectId") == id ? KnownEditor(meta, file) : "";
     }
-    internal static void Remember(string documents, string path, JsonObject project, SceneRenderer? renderer = null, string? savedEditor = null)
+    internal static bool Remember(string documents, string path, JsonObject project, SceneRenderer? renderer = null, string? savedEditor = null)
     {
         try
         {
@@ -121,9 +124,54 @@ internal static class RecentProjects
                 version = project.S("version"),
                 image = preview != null
             });
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
-        { Debug.WriteLine(ex.Message); }
+        { Debug.WriteLine(ex.Message); return false; }
+    }
+
+    // Só o usuário identifica o destino. Cópias do mesmo arquivo podem ter o mesmo ID.
+    internal static bool Relink(string documents, HubPreferences preferences, HubProject old, string destination)
+    {
+        var meta = PreviousEntry(documents, old.Path);
+        if (!old.Unavailable || meta.S("projectId") == "" || meta.B("hidden") ||
+            WindowInstance.IsOpen(ProjectRequest.Key(old.Path)))
+            throw new IOException("A situação do projeto mudou. Atualize a biblioteca com F5.");
+        HubProjects.CheckSource(destination);
+        string path = ProjectRequest.ProjectPath(destination);
+        HubProjects.RequireOutsideTrash(path);
+        HubProjects.CheckLinks(path);
+        string from = Hash(old.Path), to = Hash(path);
+        if (from != to && HubProjects.Exists(old.Path))
+            throw new IOException("O caminho anterior ainda existe. Verifique o acesso e atualize a biblioteca com F5.");
+        if (!Studio.IsProjectPath(path) || ProjectTree.Matches(path) != old.IsFolder)
+            throw new IOException("Selecione o projeto original no mesmo formato.");
+        var project = HubProjects.ReadProject(path);
+        if (project.S("id") != meta.S("projectId"))
+            throw new IOException("O arquivo selecionado pertence a outro projeto. Escolha o original.");
+        var file = new FileInfo(path);
+        string saved = PriorEditor(documents, file, project.S("id"));
+        if (!Remember(documents, path, project, savedEditor: saved == "" ? KnownEditor(meta, file) : saved))
+            throw new IOException("Não foi possível registrar o novo local no perfil do Hub.");
+        if (from == to) return true;
+        if (preferences.Stars.Remove(from) && !preferences.Stars.Contains(to)) preferences.Stars.Add(to);
+        if (preferences.Labels.TryGetValue(from, out var tags))
+        {
+            var combined = preferences.TagsFor(path).Union(tags, StringComparer.CurrentCultureIgnoreCase).ToArray();
+            if (combined.Length <= 5)
+            {
+                preferences.Labels[to] = combined;
+                preferences.Labels.Remove(from);
+            }
+        }
+        preferences.Save(documents);
+        ForgetDeleted(documents, old.Path);
+        return !preferences.Labels.ContainsKey(from);
+    }
+
+    static void CheckReadable(string path)
+    {
+        using var probe = File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
     }
 
     internal static List<HubProject> List(string documents, string? preferred = null)
@@ -165,46 +213,60 @@ internal static class RecentProjects
         var result = new List<HubProject>();
         foreach (var (path, info) in known.OrderByDescending(k => k.Value.date))
         {
+            var meta = info.data;
+            if (meta.B("hidden")) continue;
+            void Unavailable(ProjectAccess state = ProjectAccess.Unreadable)
+            {
+                // Um item encontrado por varredura nunca deve virar um recente fantasma.
+                if (meta.S("projectId") == "" || meta.S("name") == "") return;
+                result.Add(new(path, meta.S("name"), meta.S("mode"), meta.S("template"), meta.S("version"),
+                    (int)meta.N("scenes"), info.date, DateTime.MinValue,
+                    WindowInstance.IsOpen(ProjectRequest.Key(path)), null, Access: state));
+            }
             try
             {
-                if (info.data.B("hidden")) continue;
                 var file = new FileInfo(path);
-                if (!file.Exists || file.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue;
-                var meta = info.data;
+                if (!file.Exists) { Unavailable(ProjectAccess.Missing); continue; }
+                if ((file.Attributes & (FileAttributes.ReparsePoint | FileAttributes.Offline)) != 0)
+                { Unavailable(); continue; }
                 string name = meta.S("name"), mode = meta.S("mode"), template = meta.S("template"), version = meta.S("version");
                 int scenes = (int)meta.N("scenes");
                 long.TryParse(meta.S("modified"), out var modified);
                 bool fresh = file.LastWriteTimeUtc.Ticks == modified &&
                     (meta?["length"] == null || file.Length == meta.N("length"));
-                if (!fresh || mode == "" || name == "")
+                bool tree = ProjectTree.Matches(path);
+                if (!fresh || tree || mode == "" || name == "")
                 {
-                    bool tree = ProjectTree.Matches(path);
                     var root = Read(path);
                     var doc = tree ? root["project"]?.AsObject() : root;
-                    if (doc == null || doc.S("id") == "" || doc.S("start") == "") continue;
+                    if (doc == null || doc.S("id") == "" || doc.S("start") == "") { Unavailable(); continue; }
                     name = doc.S("name", file.Name);
                     version = doc.S("version"); template = doc.S("template");
                     if (tree)
                     {
                         var refs = root["files"];
-                        if (refs?["scenes"] is not JsonArray) continue;
+                        if (refs?["scenes"] is not JsonArray) { Unavailable(); continue; }
                         var link = refs.Item("scenes", doc.S("start"));
-                        if (link == null) continue;
-                        mode = Read(new ProjectTree(file.DirectoryName!).Resolve(link.S("path"))).S("mode");
+                        if (link == null) { Unavailable(); continue; }
+                        string start = new ProjectTree(file.DirectoryName!).Resolve(link.S("path"));
+                        // A cena pode ser movida sem que a data do índice mude.
+                        if (fresh && mode != "" && File.GetLastWriteTimeUtc(start) <= file.LastWriteTimeUtc) CheckReadable(start);
+                        else mode = Read(start).S("mode");
                         scenes = refs.A("scenes").Count;
                     }
                     else
                     {
-                        if (doc["scenes"] is not JsonArray levels || doc.Item("scenes", doc.S("start")) is not { } start) continue;
+                        if (doc["scenes"] is not JsonArray levels || doc.Item("scenes", doc.S("start")) is not { } start) { Unavailable(); continue; }
                         mode = start.S("mode"); scenes = levels.Count;
                     }
                 }
+                else CheckReadable(path);
                 var image = fresh && meta.B("image") ? Preview(documents, path) : null;
                 result.Add(new(path, name, mode, template, version, scenes, info.date, file.LastWriteTime,
                     WindowInstance.IsOpen(ProjectRequest.Key(path)), image, KnownEditor(meta, file)));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or JsonException or ArgumentException or InvalidDataException or InvalidCastException)
-            { Debug.WriteLine(ex.Message); }
+            { Debug.WriteLine(ex.Message); Unavailable(); }
         }
         return result;
     }

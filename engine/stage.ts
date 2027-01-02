@@ -12,7 +12,7 @@ import { LocalShadows } from './local-shadows'
 import { SunShadow } from './sun-shadow'
 import { ScenePreview } from './scene-set'
 import { vertexHlsl } from './hlsl'
-import { applySurface, applyGraph } from './surface'
+import { applySurface, applyGraph, surfaceFrame } from './surface'
 import { SpriteBand, spriteProgram } from './sprite-lighting'
 import { rendererVisible, renderEntity } from './material-runtime'
 import particleSource from '../shaders/Particles.hlsl'
@@ -239,6 +239,8 @@ interface Item {
   shadeLocal?: ReturnType<typeof spriteProgram>
   lightKind?: NonNullable<Entity['light']>['type']
   useRotation?: boolean
+  unlit?: boolean
+  alphaMode?: NonNullable<Entity['mesh']>['alphaMode']
   animate?: (time: number, camera: T.Camera) => void
   sampleModel?: (time: number) => void
   syncModel?: (mesh: NonNullable<Entity['mesh']>) => void
@@ -278,6 +280,8 @@ export function cameraFor(e: Entity | undefined, aspect: number, previous?: T.Ca
   camera.userData.volumeMask = c?.postProcessing === false ? 0 : (c?.volumeMask ?? 65535)
   camera.userData.volumeAnchor = c?.volumeAnchor ?? ''
   camera.userData.renderShadows = c?.renderShadows !== false
+  camera.userData.pipelineData = c?.pipelineData
+  camera.userData.ldr32 = c?.pipelineData === 'urp' && c.colorGradingMode === 'ldr' && c.colorGradingLutSize === 32
   camera.userData.fxaa = c?.fxaa === true && c.postProcessing !== false
   camera.userData.backgroundColor = c?.backgroundColor
   camera.updateProjectionMatrix()
@@ -364,6 +368,7 @@ export class Stage {
   private readonly lightAxis = new T.Vector3()
   private localShadows?: LocalShadows
   private colorPass?: ColorPass
+  private linearBlend = false
   private screens?: ReturnType<typeof screenProgram>
   private overlayCameras: T.Camera[] = []
   private attached = false
@@ -486,7 +491,10 @@ export class Stage {
     root.name = e.name
     const m = e.mesh,
       asset = this.assetMap.get(m?.asset ?? '')
-    const item: Item = { root, key, asset, lightKind: e.light?.type, useRotation: e.light?.aimFromRotation }
+    const item: Item = {
+      root, key, asset, lightKind: e.light?.type, useRotation: e.light?.aimFromRotation,
+      unlit: m?.unlit, alphaMode: m?.alphaMode,
+    }
     if (m?.shape === 'model' && asset?.kind === 'model') {
       const loader = new GLTFLoader(
         new T.LoadingManager().setURLModifier((url) => {
@@ -505,12 +513,14 @@ export class Stage {
           item.modelRoot = gltf.scene
           root.add(gltf.scene)
           const parts: T.Mesh[] = []
+          let hasBlend = false
           const originalSides = new Map<T.Material, T.Side>()
           const originalWrites = new Map<T.Material, { depth: boolean; color: boolean }>()
           gltf.scene.traverse((o) => {
             if (o instanceof T.Mesh) {
               for (const mat of Array.isArray(o.material) ? o.material : [o.material]) {
                 applySurface(mat)
+                hasBlend ||= mat.transparent && mat.colorWrite
                 originalSides.set(mat, mat.side)
                 originalWrites.set(mat, { depth: mat.depthWrite, color: mat.colorWrite })
               }
@@ -524,6 +534,8 @@ export class Stage {
           let cull: CullFace
           item.syncModel = (current) => {
             gltf.scene.visible = rendererVisible(current)
+            if (hasBlend && root.visible && gltf.scene.visible && !(current.cast && current.shadowMode === 'only'))
+              this.linearBlend = true
             if (cull !== current.cullFace) {
               cull = current.cullFace
               for (const [mat, side] of originalSides) syncFaces(mat, cull, side)
@@ -688,6 +700,7 @@ export class Stage {
   }
   sync(s: Scene, p: Project, motion?: MotionView) {
     s = this.preview.compose(s, p)
+    this.linearBlend = false
     this.localShadows?.reset()
     if (this.directionalShadows) this.directionalShadows.length = 0
     this.renderer.shadowMap.enabled = p.shadows
@@ -702,16 +715,25 @@ export class Stage {
     }
     if (this.settings !== s) {
       this.scene.background = new T.Color(s.background)
-      const fogColor = s.fogColor ?? s.background
-      this.scene.fog = !s.fog
-        ? null
-        : s.fogMode === 'linear'
-          ? new T.Fog(fogColor, s.fogStart ?? 0, Math.max((s.fogStart ?? 0) + 0.1, s.fogEnd ?? 300))
-          : new T.FogExp2(fogColor, s.fog)
       this.ambient.color.set(s.ambient)
       this.ambient.groundColor.set(s.ambientGround ?? '#d2bcda')
       this.ambient.intensity = s.power
       this.settings = s
+    }
+    // Scripts podem alterar a névoa sem trocar a identidade da cena.
+    if (!s.fog) this.scene.fog = null
+    else {
+      let fog = this.scene.fog
+      if (s.fogMode === 'linear') {
+        if (!(fog instanceof T.Fog)) fog = new T.Fog(0)
+        fog.near = s.fogStart ?? 0
+        fog.far = Math.max(fog.near + 0.1, s.fogEnd ?? 300)
+      } else {
+        if (!(fog instanceof T.FogExp2)) fog = new T.FogExp2(0)
+        fog.density = s.fog
+      }
+      fog.color.set(s.fogColor ?? s.background)
+      this.scene.fog = fog
     }
     const skybox = s.sky === 'skybox'
     if ((skybox || s.sky === 'lagoon') && !this.backdrop) {
@@ -750,6 +772,8 @@ export class Stage {
         !item ||
         mapsChanged ||
         item.source !== e ||
+        item.unlit !== e.mesh?.unlit ||
+        item.alphaMode !== e.mesh?.alphaMode ||
         item.lightKind !== e.light?.type ||
         item.useRotation !== e.light?.aimFromRotation ||
         item.asset !== this.assetMap.get(e.mesh?.asset ?? '')
@@ -806,7 +830,9 @@ export class Stage {
         syncFaces(mat, m.cullFace, flat ? T.DoubleSide : T.FrontSide)
         mat.color.set(m.shape === 'terrain' ? '#ffffff' : m.color)
         mat.opacity = m.opacity
-        const transparent = m.alphaMode ? m.alphaMode !== 'opaque' : m.opacity < 1 || !!mat.map
+        const transparent = m.alphaMode
+          ? m.alphaMode === 'blend' || m.alphaMode === 'additive'
+          : m.opacity < 1 || !!mat.map
         if (mat.transparent !== transparent) {
           mat.transparent = transparent
           mat.needsUpdate = true
@@ -814,6 +840,8 @@ export class Stage {
         // O passe de sombra usa seu próprio material de profundidade. O objeto
         // continua ativo para esse passe sem cobrir a imagem colorida.
         mat.colorWrite = !m.cast || m.shadowMode !== 'only'
+        if (transparent && m.alphaMode && mesh.visible && mat.colorWrite && item.root.visible)
+          this.linearBlend = true
         mat.depthWrite = mat.colorWrite && (m.alphaMode ? !transparent : m.opacity >= 1)
         mat.shadowSide = m.shadowMode === 'twoSided' ? T.DoubleSide : null
         syncCaster(mesh, m.cast)
@@ -962,8 +990,19 @@ export class Stage {
     }
   }
   draw(time: number, camera = this.camera) {
+    const profile = camera.userData.pipelineData ?? this.camera.userData.pipelineData
+    surfaceFrame(this.renderer).sgLightProfile.value = profile === 'urp' ? 1 : profile === 'hdrp' ? 2 : 0
     this.shadeSprites()
     for (const item of this.items.values()) {
+      if (item.light instanceof T.PointLight || item.light instanceof T.SpotLight) {
+        // O Three reordena luzes por sombra. A curva e o raio acompanham a própria fonte.
+        // Recalcule por câmera para restaurar o expoente 2 ao sair do perfil HDRP.
+        const light = item.source?.light
+        const radius = profile === 'hdrp' && light && 'sourceRadius' in light ? light.sourceRadius : undefined
+        const meters = typeof radius === 'number' && Number.isFinite(radius) ? T.MathUtils.clamp(radius, 0, 1000) : 0.025
+        const code = meters === 0.025 ? 2 : 3 + 1000 * meters
+        item.light.decay = item.light instanceof T.SpotLight && light?.quadraticSpot ? -code : code
+      }
       if (item.light instanceof T.SpotLight || (item.light instanceof T.DirectionalLight && item.useRotation)) {
         // O alvo independente herda só as rotações. A posição da fonte
         // continua acompanhando as translações e escalas da hierarquia.
@@ -998,13 +1037,14 @@ export class Stage {
     const anchor = this.items.get(camera.userData.volumeAnchor)?.root ?? camera
     const program = camera === this.camera ? this.screens : undefined
     // No canvas sRGB, o navegador mistura as cores que já foram codificadas.
-    // Com sprites iluminados e transparência, componha a pilha em luz linear
+    // Com mistura explícita ou sprites iluminados, componha a pilha em luz linear
     // e converta uma vez na saída, assim como no caminho HDR do Direct3D.
     const linearSprites = this.sceneLighting && this.litSprites.some((item) =>
       item.root.visible && item.mesh?.visible && item.mesh.material.transparent,
-    ) && this.renderer.extensions.has('EXT_color_buffer_float')
+    )
+    const linearBlend = (this.linearBlend || linearSprites) && this.renderer.extensions.has('EXT_color_buffer_float')
     const grading =
-      volumes?.length || camera.userData.fxaa || program || linearSprites
+      volumes?.length || camera.userData.fxaa || program || linearBlend
         ? blendVolumes(
             volumes ?? [],
             anchor.getWorldPosition(new T.Vector3()),
@@ -1019,7 +1059,7 @@ export class Stage {
               return { world: root.matrixWorld, layer: item.source?.renderLayer ?? 0, active }
             },
             camera.userData.fxaa,
-            !!program || linearSprites,
+            !!program || linearBlend,
           )
         : null
     // O céu e a correção de cor pertencem à Base. O destino de cor e Z
@@ -1033,9 +1073,20 @@ export class Stage {
       }
     }
     if (grading) {
+      const base = camera.userData.pipelineData === undefined ? this.camera : camera
+      if (base.userData.ldr32) grading.grainSettings.w = 32
       this.colorPass ??= new ColorPass(this.renderer)
-      this.colorPass.render(compose, grading, time, program)
-    } else compose()
+      const keepSamples = this.linearBlend && linearBlend && !camera.userData.fxaa && this.quality !== 'performance'
+      this.colorPass.render(compose, grading, time, program, keepSamples)
+    } else {
+      // Quando o último material com mistura sai da cena, solte o alvo HDR.
+      // Volumes locais ainda podem ser reativados pelo movimento da câmera.
+      if (this.colorPass && !volumes?.length && !this.screens && !this.camera.userData.fxaa) {
+        this.colorPass.dispose()
+        this.colorPass = undefined
+      }
+      compose()
+    }
   }
   // A direção da luz vem da rotação mundial. A escala dos pais e a posição
   // do ícone no editor não podem deslocar nem o disco solar nem as sombras.
@@ -1110,6 +1161,13 @@ export class Stage {
       for (const light of this.directionalShadows) if (light.visible) fit.fit(light)
   }
   private drawLayer(time: number, camera: T.Camera, overlay: boolean) {
+    if (this.scene.fog) {
+      const { r, g, b } = this.scene.fog.color
+      const near = camera instanceof T.OrthographicCamera || camera instanceof T.PerspectiveCamera ? camera.near : 0
+      const state = surfaceFrame(this.renderer)
+      state.sgFog.value.set(r, g, b, near)
+      state.sgExponential.value = this.settings?.fogMode === 'exp'
+    }
     const shadows = this.renderer.shadowMap.enabled
     let mutedSun: T.DirectionalLight | undefined
     let mutedDirections: T.DirectionalLight[] | undefined

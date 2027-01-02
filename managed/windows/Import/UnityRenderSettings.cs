@@ -5,9 +5,13 @@ using System.Text.RegularExpressions;
 
 namespace Somnium.Windows;
 
-// Diagnóstico local da origem. Não muda os ativos ou a qualidade da Somnium.
+// O diagnóstico é local. A prévia de outro nível de qualidade não altera a cena.
 internal sealed record UnityRenderSettings(string[] Levels, string[] Reports, int Selected)
 {
+    internal (string Name, int Level)[] Targets { get; init; } = [];
+    // Uma cena pode ser exportada para outra plataforma. Só transporte uma
+    // grade comum a todos os níveis resolvidos, inclusive o padrão global usado.
+    internal bool CommonLdr32 { get; init; }
     const string Quality = "QualitySettings.asset", Graphics = "GraphicsSettings.asset";
     const string Urp = "bf2edee5c58d82540a51f03df9d42094", Hdrp = "0cf1dab834d4ec34195b920ea7bbf9ec";
     static readonly StringComparer Paths = StringComparer.OrdinalIgnoreCase;
@@ -118,7 +122,14 @@ internal sealed record UnityRenderSettings(string[] Levels, string[] Reports, in
         int start = Array.IndexOf(quality, "  m_QualitySettings:");
         if (start < 0) return Unknown("A lista de QualitySettings.asset está ausente.");
         int platform = Array.IndexOf(quality, "  m_PerPlatformDefaultQuality:");
-        int windows = platform < 0 ? -1 : Index(Field(quality.Skip(platform + 1).TakeWhile(l => l.StartsWith("    ", StringComparison.Ordinal)), "    Standalone:"));
+        var defaults = platform < 0 ? Array.Empty<string>() : quality.Skip(platform + 1)
+            .TakeWhile(l => l.StartsWith("    ", StringComparison.Ordinal)).ToArray();
+        int PlatformLevel(string key)
+        {
+            try { return Index(Field(defaults, $"    {key}:")); }
+            catch (InvalidDataException) { return -1; } // Não adivinhe o nível em caso de duplicata.
+        }
+        int windows = PlatformLevel("Standalone"), web = PlatformLevel("WebGL"), android = PlatformLevel("Android");
         var levels = new List<string>();
         var refs = new List<string?>();
         for (int i = start + 1; i < quality.Length && quality[i].StartsWith("  - ", StringComparison.Ordinal);)
@@ -137,6 +148,8 @@ internal sealed record UnityRenderSettings(string[] Levels, string[] Reports, in
         catch (Exception e) when (ReadError(e)) { /* Um nível com atribuição própria independe de Graphics. */ }
 
         var cache = new Dictionary<string, string>(StringComparer.Ordinal);
+        var ldr = new HashSet<string>(StringComparer.Ordinal);
+        int withLdr = 0;
         // Inclusive quando a leitura falha, consulte a pasta uma única vez por lote.
         var assets = new Lazy<Dictionary<string, string?>>(() => IndexSettings(root));
         string Resolve(string? value, bool global = false)
@@ -154,15 +167,25 @@ internal sealed record UnityRenderSettings(string[] Levels, string[] Reports, in
                     if (!assets.Value.TryGetValue(guid, out var path))
                         result = $"não resolvido · GUID {guid} ausente em Assets e Assets/Settings. Confira o .meta.";
                     else if (path == null) result = $"não resolvido · GUID {guid} duplicado.";
-                    else result = Describe(path, id);
+                    else
+                    {
+                        result = Describe(path, id, out bool ldr32);
+                        if (ldr32) ldr.Add(value!);
+                    }
                 }
                 catch (Exception e) when (ReadError(e)) { result = $"não resolvido · confira o acesso, o limite de leitura e o fileID {id} do GUID {guid}."; }
                 cache[value!] = result;
             }
+            if (ldr.Contains(value!)) withLdr++;
             return $"{source} → {result}";
         }
         string Name(int i) => i >= 0 && i < levels.Count ? levels[i] : "indefinido";
-        string status = $"Windows (Standalone) · {Name(windows)}     |     Editor · {Name(current)}";
+        int Valid(int i) => i >= 0 && i < levels.Count ? i : -1;
+        (string Name, int Level)[] targets =
+        [
+            ("Windows", Valid(windows)), ("WebGL", Valid(web)), ("Android", Valid(android)), ("Editor", Valid(current))
+        ];
+        string status = $"Windows (Standalone) · {Name(windows)}   |   WebGL · {Name(web)}   |   Android · {Name(android)}   |   Editor · {Name(current)}";
         var reports = refs.Select((r, i) => $"Nível {levels[i]} · {Resolve(r)}").ToList();
         int selected = windows;
         if (windows < 0 || windows >= levels.Count)
@@ -171,7 +194,11 @@ internal sealed record UnityRenderSettings(string[] Levels, string[] Reports, in
             levels.Add("Escolher nível");
             reports.Add("Pipeline não resolvido. Selecione um nível para analisar a origem.");
         }
-        return new(levels.ToArray(), reports.Select(r => r + Environment.NewLine + "   " + status).ToArray(), selected);
+        return new(levels.ToArray(), reports.Select(r => r + Environment.NewLine + "   " + status).ToArray(), selected)
+        {
+            Targets = targets,
+            CommonLdr32 = withLdr == refs.Count
+        };
     }
 
     // Consulta somente .asset.meta diretamente nestes dois diretórios. Nunca segue
@@ -195,8 +222,9 @@ internal sealed record UnityRenderSettings(string[] Levels, string[] Reports, in
         return result;
     }
 
-    static string Describe(string path, string id)
+    static string Describe(string path, string id, out bool ldr32)
     {
+        ldr32 = false;
         var lines = Document(path, "--- !u!114 &" + id, "MonoBehaviour:");
         var reference = Reference.Match(Field(lines, "  m_Script:") ?? "");
         string script = reference.Groups[1].Value == "11500000" ? reference.Groups[2].Value.ToLowerInvariant() : "";
@@ -209,6 +237,21 @@ internal sealed record UnityRenderSettings(string[] Levels, string[] Reports, in
         int shadow = Index(Field(lines, "  m_MainLightShadowmapResolution:"));
         if (scale > 0) suffix += $" · escala {scale:0.###}";
         if (shadow > 0) suffix += $" · sombra {shadow} px";
+        int cascades = Index(Field(lines, "  m_ShadowCascadeCount:"));
+        if (cascades is >= 1 and <= 4) suffix += cascades == 1 ? " · 1 cascata" : $" · {cascades} cascatas";
+        var options = new List<string>();
+        ldr32 = Field(lines, "  m_ColorGradingMode:") == "0" && Field(lines, "  m_ColorGradingLutSize:") == "32";
+        if (ldr32) options.Add("gradação LDR 32");
+        void Flag(string key, string label)
+        {
+            string? value = Field(lines, "  " + key + ":");
+            if (value is "0" or "1") options.Add(label + (value == "1" ? " sim" : " não"));
+        }
+        Flag("m_RequireDepthTexture", "textura de profundidade");
+        Flag("m_RequireOpaqueTexture", "textura de opacos");
+        Flag("m_AdditionalLightShadowsSupported", "sombras adicionais");
+        Flag("m_SoftShadowsSupported", "sombras suaves");
+        if (options.Count != 0) suffix += Environment.NewLine + "   URP · " + string.Join(" · ", options);
         return $"URP · {name}{suffix}";
     }
 }

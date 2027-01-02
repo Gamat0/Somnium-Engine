@@ -40,7 +40,7 @@ export async function checkPanel(name) {
           <Compile Include="../../managed/windows/Runtime/*.cs" />
           <Compile Include="../../managed/windows/Panels/DockSurface.cs" />
           <Compile Include="../../managed/windows/Panels/Symbols.cs" />
-          ${name !== 'Settings' ? '<Compile Include="../../managed/windows/SettingsChoice.cs" />' : ''}
+          ${name !== 'Settings' ? '<Compile Include="../../managed/windows/SettingsChoice.cs" />' : '<Compile Include="../../managed/windows/PhysicsScene.cs" />'}
           <Compile Include="../../managed/windows/${name}*.cs" />
           <Compile Include="../../managed/windows/Ui.cs" />
           <Compile Include="../../tests/PanelChecks.cs" />

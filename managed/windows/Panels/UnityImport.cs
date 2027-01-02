@@ -262,24 +262,50 @@ internal sealed partial class Studio
             report.Lines = notices;
             if (plan.RenderSettings is { } settings)
             {
-                void Describe(int level)
+                void Describe(string description)
                 {
-                    PipelineReport = settings.Reports[level];
+                    PipelineReport = description;
                     report.Text = "   " + PipelineReport + Environment.NewLine + string.Join(Environment.NewLine, notices);
                 }
                 if (settings.Levels.Length != 0)
                 {
-                    Title("Comparar qualidade da origem", 336, 432, 226, 12, true);
-                    var levels = this.Add(new ComboBox
+                    Title("Origem · só diagnóstico", 336, 432, 156, 12, true);
+                    ComboBox Selector(string label, int x, int width) => this.Add(new ComboBox
                     {
-                        DropDownStyle = ComboBoxStyle.DropDownList, Width = 330, Font = Face(12),
-                        AccessibleName = "Qualidade da origem Unity", BackColor = Chrome.Body, ForeColor = Chrome.Light
-                    }, 565, 431);
+                        DropDownStyle = ComboBoxStyle.DropDownList, Width = width, Font = Face(12),
+                        AccessibleName = label, BackColor = Chrome.Body, ForeColor = Chrome.Light
+                    }, x, 431);
+                    var target = Selector("Plataforma da origem Unity", 494, 131);
+                    var levels = Selector("Qualidade da origem Unity", 632, 263);
                     levels.Items.AddRange(settings.Levels);
-                    levels.SelectedIndexChanged += (_, _) => { if (levels.SelectedIndex >= 0) Describe(levels.SelectedIndex); };
-                    levels.SelectedIndex = settings.Selected;
+                    levels.DropDownWidth = 410;
+                    foreach (var entry in settings.Targets) target.Items.Add(entry.Name);
+                    int manual = target.Items.Add("Manual");
+                    void ReportSelection()
+                    {
+                        int level = levels.SelectedIndex;
+                        if (level >= 0) Describe($"{target.Text} · {settings.Reports[level]}");
+                        else if (target.SelectedIndex == manual) Describe("Escolha um nível para comparar a qualidade da origem.");
+                        else Describe($"Pipeline não resolvido. {target.Text} sem nível válido. Escolha um nível manualmente.");
+                    }
+                    levels.SelectedIndexChanged += (_, _) =>
+                    {
+                        int i = target.SelectedIndex;
+                        if (i >= 0 && i < manual && settings.Targets[i].Level != levels.SelectedIndex)
+                            target.SelectedIndex = manual;
+                        else ReportSelection();
+                    };
+                    target.SelectedIndexChanged += (_, _) =>
+                    {
+                        int i = target.SelectedIndex;
+                        if (i < 0) return;
+                        if (i < manual && levels.SelectedIndex != settings.Targets[i].Level)
+                            levels.SelectedIndex = settings.Targets[i].Level;
+                        else ReportSelection();
+                    };
+                    target.SelectedIndex = 0;
                 }
-                else Describe(0);
+                else Describe(settings.Reports[0]);
             }
             if (plan.Reused)
             {

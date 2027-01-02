@@ -139,7 +139,8 @@ internal sealed partial class EffectsEditor
     void Number(JsonObject parent, string key, string label, double min, double max,
         double low, double high, int digits = 2, decimal step = .05m, bool quadratic = false, double? fallback = null)
     {
-        inspector.Add(Caption(label, 104, 23, TextColor, 12.5f), 12, row);
+        var caption = inspector.Add(Caption(label, 104, 23, TextColor, 12.5f), 12, row);
+        if (key == "sourceRadius") Tips.SetToolTip(caption, EffectsSession.SourceRadiusTip);
         var value = Spinner(label, key, 222, 86, min, max, digits, parent.N(key, fallback ?? key switch
         {
             "spotAngle" => 120, "sunSize" => 2.5, "skyClouds" => .48, "skyHaze" => .35, _ => 0
@@ -275,6 +276,9 @@ internal sealed partial class EffectsEditor
                     Commit(() => Session.SetLayers(light, input), true);
             });
         if (type is "point" or "spot") Number(light, "range", "Alcance", -1e6, 1e6, 0, 60, 2, .1m, true);
+        if (EffectsSession.CanEditSourceRadius(Session.Scene, light))
+            Number(light, "sourceRadius", EffectsSession.SourceRadiusLabel, 0, EffectsSession.MaxSourceRadius,
+                0, 1, 4, .001m, quadratic: true, fallback: EffectsSession.DefaultSourceRadius);
         if (type == "spot")
         {
             Number(light, "spotAngle", "Abertura (°)", 1, 178, 1, 178, 1, 1);

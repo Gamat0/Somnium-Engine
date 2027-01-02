@@ -24,7 +24,7 @@ import { applySurfaceDelta, readUV, rendererSetting, setPropertyBlock, writeUV }
 import { AnimationMachine, AnimatorParameters } from './state-machine'
 import { LogicRuntime } from './logic'
 import type { LogicTrace } from './logic'
-import { activeBaseCamera, clone, instantiate, entity, part, tracks, vec } from './model'
+import { activeBaseCamera, clone, instantiate, entity, importedMotion2D, importedTriggers3D, part, tracks, vec } from './model'
 import { SceneSet } from './scene-set'
 import { scriptBindings, unityCall } from './unity-api'
 import type { Project, Scene, Entity, Rule, Track, Vec, LiveEntity } from './model'
@@ -139,7 +139,7 @@ export class World {
   private scenes!: SceneSet
   private map = new Map<string, Entity>()
   private tileCache = new Map<string, { key: string; bodies: Entity[] }>()
-  private queryTransforms = new QueryTransforms()
+  private queryTransforms = new QueryTransforms((e) => this.physics.cancelMove2D(e))
   private steering = new Map<string, Vec>()
   private initial: string
   private out: Output
@@ -251,7 +251,13 @@ export class World {
     this.clocks.clear()
     this.contacts.clear()
     this.contactFrame.begin()
-    this.physics = new PhysicsSettings()
+    this.physics = new PhysicsSettings(
+      this.scene.mode === '2D' ? this.scene.maxTranslationSpeed2D : undefined,
+      this.scene,
+      importedMotion2D(this.project, this.scene),
+      (e) => this.queryTransforms.body2D(e),
+      importedTriggers3D(this.project, this.scene),
+    )
     this.sensors.clear()
     this.beforeSolve.clear()
     this.spinBeforeSolve.clear()
@@ -279,7 +285,7 @@ export class World {
     this.api?.Reset()
     this.bound = ''
     this.kernel.dispose()
-    this.queryTransforms = new QueryTransforms()
+    this.queryTransforms = new QueryTransforms((e) => this.physics.cancelMove2D(e))
     this.input.clear()
     this.out.stopSound()
   }
@@ -346,9 +352,16 @@ export class World {
       case 'queriesStartInColliders':
       case 'queriesHitBackfaces':
       case 'setGravity':
+      case 'maxTranslationSpeed':
+      case 'setMaxTranslationSpeed':
       case 'bounceThreshold':
       case 'setBounceThreshold':
         return this.physics.call(op, text, this.scene.gravity, x, y, z)
+      case 'clearMaxTranslationSpeed': {
+        const answer = this.physics.call(op, text, this.scene.gravity, x, y, z)
+        if (!this.physics.deferred2D) this.queryTransforms.commit2D(this.interpolation)
+        return answer
+      }
       case 'autoSyncTransforms':
         return yes(this.queryTransforms.auto(this.scene.entities, x, y))
       case 'syncTransforms':
@@ -507,22 +520,28 @@ export class World {
       case 'hingeSet':
         return hingeCall(e, this.map, this.scene.mode, this.kernel.hinges, this.physics, op === 'hingeSet', text, x, y, z)
       case 'bodyGet':
+        if (text === 'worldCenterOfMass') {
+          const pose = this.queryTransforms.body2D(e)
+          if (pose) return bodyGet({ ...e, position: pose.position, rotation: pose.rotation }, text, this.scene.mode)
+        }
         if (text === 'surfaceCenter' || text === 'surfaceSize' || text === 'surfaceClosest')
           return surfaceProperty(e, this.queryTransforms.forQuery('area3')?.get(e) ?? e, text, [x, y, z])
         if (text === 'shapePosition' || text === 'shapeRotation' || text === 'bounds') {
-          const pose = this.queryTransforms.forQuery(this.scene.mode === '2D' ? 'area2' : 'area3')?.get(e)
+          const pose = this.scene.mode === '2D'
+            ? this.queryTransforms.shape2D(e)
+            : this.queryTransforms.forQuery('area3')?.get(e)
           if (text === 'shapePosition') return (pose?.position ?? e.position).join(',')
           if (text === 'shapeRotation') return (pose?.rotation ?? e.rotation).join(',')
           if (pose) return bodyGet({ ...e, scale: pose.scale }, text, this.scene.mode)
         }
         return bodyGet(e, text, this.scene.mode)
       case 'bodySleeping':
-        return yes(this.physics.sleeping(e))
+        return yes(this.physics.sleeping(e, this.scene.gravity))
       case 'detectCollisions':
         if (x >= 0 && this.scene.mode === '3D') this.physics.detect(e, x !== 0)
         return yes(this.physics.detects(e))
       case 'bodyWake':
-        this.physics.wake(e)
+        if (this.scene.mode !== '3D' || e.collider?.type !== 'kinematic') this.physics.wake(e)
         break
       case 'bodySleep':
         if (enabled(e,this.map) && simulated(e,this.scene.mode) && e.collider?.type === 'dynamic') {
@@ -534,9 +553,30 @@ export class World {
       case 'bodySet': {
         const previous = e.collider?.interpolation,
           kind = e.collider?.type,
+          gravity = e.collider?.gravity ?? 0,
           wasSimulated = simulated(e, this.scene.mode)
+        // Resolva uma mudança anterior do mundo antes de trocar a escala ou o tipo.
+        if (text === 'gravity' || text === 'type') this.physics.sleeping(e, this.scene.gravity)
         bodySet(e, text, [x, y, z], this.scene.mode)
-        if (wasSimulated !== simulated(e, this.scene.mode)) {
+        const c = e.collider
+        if (text === 'locks' && c && this.scene.mode === '2D' && this.physics.moving2D(e)) {
+          if (x & 1) c.velocity[0] = 0
+          if (x & 2) c.velocity[1] = 0
+        }
+        const changedSimulation = wasSimulated !== simulated(e, this.scene.mode)
+        if (changedSimulation || kind !== c?.type) this.queryTransforms.commitOne(e, this.interpolation)
+        if (kind !== c?.type) {
+          this.physics.cancelMove2D(e)
+          if (this.scene.mode !== '3D' || c?.type !== 'kinematic') this.physics.wake(e)
+        }
+        if (c?.type === 'dynamic') {
+          if (text === 'gravity' && c.gravity !== 0 && Math.fround(c.gravity) !== Math.fround(gravity))
+            this.physics.wake(e)
+          if (text === 'angularVelocity' && (this.scene.mode === '3D' || c.angularVelocity?.some(Boolean)))
+            this.physics.wake(e)
+        }
+        if (changedSimulation) {
+          this.physics.cancelMove2D(e)
           if (wasSimulated) {
             this.ground.delete(e.id)
             this.interpolation.forget(e)
@@ -544,7 +584,6 @@ export class World {
         } else if (previous !== e.collider?.interpolation || kind !== e.collider?.type)
           this.interpolation.track(e)
         if (text === 'type' && e.collider?.type !== 'dynamic') {
-          this.physics.wake(e)
           this.torques.remove(e)
           this.forces.remove(e)
         }
@@ -618,19 +657,35 @@ export class World {
         return yes(this.ground.has(e.id))
       case 'position':
       case 'rotation':
+        if (text === 'body2D') return (this.queryTransforms.body2D(e) ?? e)[op].join(',')
+        return e[op].join(',')
       case 'scale':
         return e[op].join(',')
       case 'getVelocity':
         return this.forces.velocity(e, this.scene.mode, STEP).join(',')
       case 'movePosition':
       case 'setPosition':
+        if (op === 'movePosition' && this.scene.mode === '2D' && this.physics.move2D(e, x, y)) break
+        if (op === 'setPosition') {
+          this.physics.cancelMove2D(e)
+          if (e.collider?.type === 'dynamic') this.physics.wake(e)
+          if (this.writePose2D(e, text, 'position', x, y, z)) break
+        }
         e.position = vec(x, y, z)
         if (op === 'setPosition') this.interpolation.teleport(e, 'position')
         break
       case 'moveRotation':
       case 'setRotation':
+        if (this.scene.mode === '2D') {
+          if (op === 'moveRotation' && this.physics.turnWithMove2D(e, z)) break
+          if (op === 'setRotation') {
+            this.physics.turnWithMove2D(e, undefined)
+            if (this.writePose2D(e, text, 'rotation', x, y, z)) break
+          }
+        }
         e.rotation = vec(x, y, z)
         if (op === 'setRotation') this.interpolation.teleport(e, 'rotation')
+        else if (this.scene.mode === '2D') this.queryTransforms.movedRotation2D(e)
         break
       case 'setScale':
         e.scale = vec(x, y, z)
@@ -718,6 +773,8 @@ export class World {
       case 'impulse':
       case 'sound':
       case 'animate':
+        if (op === 'move' || op === 'rotate')
+          this.writePose2D(e, text, op === 'move' ? 'position' : 'rotation', x, y, z)
         this.command(e, op, '', x, y, z)
         break
     }
@@ -981,6 +1038,7 @@ export class World {
       case 'toggle':
         target.active = r.action === 'toggle' ? !target.active : r.action === 'enable'
         if (!target.active) {
+          this.queryTransforms.commitOne(target, this.interpolation)
           this.torques.remove(target)
           this.forces.remove(target)
           this.interpolation.forget(target)
@@ -1005,7 +1063,11 @@ export class World {
         break
       case 'velocity':
         this.forces.overrideVelocity(target)
-        if (target.collider) target.collider.velocity = tuple(value)
+        if (target.collider) {
+          target.collider.velocity = tuple(value)
+          if (target.collider.type === 'dynamic' && (this.scene.mode === '3D' || target.collider.velocity.some(Boolean)))
+            this.physics.wake(target)
+        }
         break
       case 'color':
         if (target.mesh && /^#[\da-f]{6}$/i.test(value)) target.mesh.color = value
@@ -1107,6 +1169,16 @@ export class World {
       }
     }
   }
+  private writePose2D(e: Entity, source: string, channel: 'position' | 'rotation', x: number, y: number, z: number) {
+    if (
+      this.scene.mode !== '2D' || !this.physics.deferred2D || !e.collider || e.collider.type === 'static' ||
+      e.parent || !simulated(e, '2D') || !e.active || this.pendingDelete.has(e.id) ||
+      (source !== 'body2D' && source !== 'transform')
+    ) return false
+    const body = source === 'body2D'
+    this.queryTransforms.write2D(e, channel, body ? vec(x, y, z) : undefined)
+    return body
+  }
   private updateObjects(active: Entity[], bodies: Entity[], player?: Entity) {
     for (const e of active) {
       if (!enabled(e, this.map) || this.pendingDelete.has(e.id)) continue
@@ -1184,7 +1256,9 @@ export class World {
     this.contactFrame.begin(this.map, this.plane + 1)
     const record = this.api ? this.contactFrame.record : undefined
     this.kernel.unpack(bodies, this.plane + 1, count, this.ground, next, STEP, record)
+    this.physics.finishMoves2D(bodies)
     this.meshContacts.resolve(this.kernel, this.ground, next, record, this.terrainContacts)
+    this.physics.updateSleep(bodies, this.scene, STEP, next)
     this.queryTransforms.sync(this.scene.entities, this.plane + 1)
     // O tipo de contato pertence ao passo de física. Um callback pode
     // modificar isTrigger, mas os dois lados ainda recebem o mesmo evento.
@@ -1204,10 +1278,11 @@ export class World {
     }
     for (const key of next) {
       const sensor = sensors.has(key)
-      if (!this.contacts.has(key)) this.contact(key, 'Enter', sensor)
-      else if (sensor !== this.sensors.has(key)) {
-        this.contact(key, 'Exit', !sensor)
+      const present = this.contacts.has(key)
+      if (!present || sensor !== this.sensors.has(key)) {
+        if (present) this.contact(key, 'Exit', !sensor)
         this.contact(key, 'Enter', sensor)
+        if (sensor && this.physics.initialTriggers3D && this.listenStay) this.contact(key, 'Stay', true)
       } else if (this.listenStay) this.contact(key, 'Stay', sensor)
     }
     for (const key of this.contacts) if (!next.has(key)) this.contact(key, 'Exit', this.sensors.has(key))
@@ -1229,6 +1304,7 @@ export class World {
         const e = this.map.get(key)
         if (e) {
           this.api?.Remove(e.id)
+          this.queryTransforms.forget2D(e)
           this.torques.remove(e)
           this.forces.remove(e)
           this.interpolation.forget(e)
@@ -1329,6 +1405,8 @@ export class World {
                 this.steer(e, bodies)
             break
           case Phase.Pack:
+            this.queryTransforms.commit2D(this.interpolation)
+            this.physics.prepareMoves2D(bodies, STEP)
             this.forces.flush(bodies, this.scene.mode, STEP)
             this.torques.flush(bodies, this.kernel, STEP)
             if (this.listenSpeed) {

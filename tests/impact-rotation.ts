@@ -283,3 +283,22 @@ for (const d of [2, 3]) {
     }
   })
 }
+
+test('Rotação 2D · giro amortecido mantém a precisão em radianos por sessenta passos', (t) => {
+  const k = new Kernel()
+  t.after(() => k.dispose())
+  k.maxTranslationSpeed2D = 100
+  const f = Math.fround
+  const advance = (angle: number, speed: number, drag: number, hz: number) => {
+    const rotor = body(vec(), {
+      shape: 'sphere',
+      angularVelocity: vec(0, 0, f(f(speed) * f(Math.PI / 180))),
+      angularDamping: f(drag),
+    })
+    rotor.rotation[2] = angle
+    for (let i = 0; i < 60; ++i) k.step([rotor], 2, f(1 / hz), 0, new Set(), new Set())
+    return f(rotor.rotation[2])
+  }
+  assert.equal(advance(-43, 30.02, 0.43, 60), f(-18.670301))
+  assert.equal(advance(0, -66.29, 8, 50), f(-8.285127))
+})

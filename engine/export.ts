@@ -1,5 +1,5 @@
 import { strToU8, zlibSync } from 'fflate'
-import { validate, problems } from './model'
+import { validate, problems, importedMotion2D, importedTriggers3D } from './model'
 import { materialImages } from './materials'
 import type { Project } from './model'
 import { bindings, classesOf, lookup, scriptData } from './managed'
@@ -21,12 +21,14 @@ export function playerData(p: Project, validated?: Compilation) {
   }
   const used = new Set<string>()
   delete copy.editorTools
-  delete copy.unityImports
   for (const scene of copy.scenes) {
+    if (importedMotion2D(copy, scene)) scene.deferredMoves2D = true
+    if (importedTriggers3D(copy, scene)) scene.initialTriggers3D = true
     if (scene.skyImage) used.add(scene.skyImage)
     delete scene.editorView
     delete scene.director
   }
+  delete copy.unityImports
   // As malhas já contêm seus valores locais. Os passes consultam os grafos por ID,
   // inclusive nos prefabs que só serão instanciados durante o jogo.
   const passes = new Set<string>()

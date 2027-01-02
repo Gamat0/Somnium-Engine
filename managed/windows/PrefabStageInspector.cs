@@ -501,6 +501,14 @@ internal sealed partial class PrefabStageEditor
             bool spriteLight = light.S("type") is "global2d" or "spot2d";
             Number("light", "power", "Intensidade", 0, 100000, digits: spriteLight ? 4 : 3);
             if (!spriteLight) Number("light", "range", "Alcance", 0, 1e6);
+            if (EffectsSession.CanEditSourceRadius(Stage.Scene, light))
+            {
+                Tips.SetToolTip(FieldName(EffectsSession.SourceRadiusLabel), EffectsSession.SourceRadiusTip);
+                NumberAt("light.sourceRadius", EffectsSession.SourceRadiusLabel, 120, row, 193,
+                    light.N("sourceRadius", EffectsSession.DefaultSourceRadius), 0, EffectsSession.MaxSourceRadius,
+                    (o, v) => o["light"]!["sourceRadius"] = v, .001m, 4);
+                row += 28;
+            }
             if (light.S("type") == "spot2d")
             {
                 foreach (var field in EffectsSession.Local2DFields)

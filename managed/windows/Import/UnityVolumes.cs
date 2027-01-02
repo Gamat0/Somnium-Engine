@@ -8,20 +8,20 @@ internal sealed partial class Studio
     {
         const string VolumeScript = "172515602e62fb746b5d573b38a5fe58";
         readonly HashSet<string> usedProfiles = [];
-        readonly Dictionary<string, List<(UnityBlock Volume, UnityBlock? Shape)>> volumes = [];
+        readonly Dictionary<string, List<(UnityBlock Volume, UnityBlock[] Shapes)>> volumes = [];
         readonly Dictionary<(string Guid, long FileId), JsonObject> profiles = [];
 
         void CollectVolumes(JsonObject owner, List<UnityBlock> fields)
         {
             // O Volume é um MonoBehaviour no YAML, mas não depende de código do autor.
-            var firstShape = fields.FirstOrDefault(c => c.Kind is "SphereCollider" or "BoxCollider" && c.Num("m_Enabled", 1) != 0);
+            if (!fields.Any(c => c.Kind == "MonoBehaviour" && c.GuidOf("m_Script") == VolumeScript)) return;
+            var shapes = fields.Where(c => c.Kind is "SphereCollider" or "BoxCollider" && c.Num("m_Enabled", 1) != 0).ToArray();
             fields.RemoveAll(block =>
             {
                 if (block.Kind != "MonoBehaviour" || block.GuidOf("m_Script") != VolumeScript) return false;
                 var id = owner.S("id");
                 if (!volumes.TryGetValue(id, out var list)) volumes[id] = list = [];
-                bool local = block.Num("m_IsGlobal", block.Num("isGlobal", 1)) == 0;
-                list.Add((block, local ? firstShape : null));
+                list.Add((block, shapes));
                 return true;
             });
         }
@@ -29,10 +29,10 @@ internal sealed partial class Studio
         void ImportVolumes(JsonObject scene, Dictionary<string, JsonObject> owners)
         {
             var ordered = owners.Where(p => volumes.ContainsKey(p.Key))
-                .SelectMany(p => volumes[p.Key].Select(v => (Owner: p.Value, v.Volume, v.Shape)))
+                .SelectMany(p => volumes[p.Key].Select(v => (Owner: p.Value, v.Volume, v.Shapes)))
                 .OrderBy(v => v.Volume.Num("priority"));
             var layers = new JsonArray();
-            foreach (var (obj, volume, collider) in ordered)
+            foreach (var (obj, volume, shapes) in ordered)
             {
                 if (layers.Count == 16) { Note("Limite de 16 volumes por cena. Revise a prioridade dos demais."); break; }
                 string name = obj.S("name");
@@ -60,7 +60,7 @@ internal sealed partial class Studio
                 layer["weight"] = Math.Clamp(volume.Num("weight", 1), 0, 1);
                 if (volume.Num("m_IsGlobal", volume.Num("isGlobal", 1)) == 0)
                 {
-                    if (collider == null) { Note(name + " · Volume local omitido. É necessário um BoxCollider ou SphereCollider ativo."); continue; }
+                    if (shapes.Length == 0) { Note(name + " · Volume local omitido. É necessário um BoxCollider ou SphereCollider ativo."); continue; }
                     var world = SceneData.Transform(obj);
                     var parent = obj.S("parent");
                     for (int depth = 0; depth < 64 && owners.TryGetValue(parent, out var ancestor); depth++)
@@ -78,16 +78,25 @@ internal sealed partial class Studio
                     layer["ownerScale"] = Coordinates(scale);
                     layer["ownerRotation"] = Coordinates(Euler(Matrix4x4.CreateFromQuaternion(rotation)));
                     layer["local"] = true;
-                    layer["center"] = Coordinates(Vector3.Transform(Position(collider.Vector("m_Center")), world));
                     layer["falloff"] = Math.Clamp(volume.Num("blendDistance"), 0, 1e5f);
                     layer["quadraticFalloff"] = true;
-                    if (collider.Kind == "BoxCollider")
+                    // A primeira forma permanece nos campos originais do perfil.
+                    var extras = shapes.Length > 1 ? new JsonArray() : null;
+                    for (int i = 0; i < shapes.Length; i++)
                     {
-                        layer["boxSize"] = Coordinates(Vector3.Clamp(Vector3.Abs(collider.Vector("m_Size", 1)) * scale, new(.01f), new(1e5f)));
-                        layer["boxRotation"] = Coordinates(Euler(Matrix4x4.CreateFromQuaternion(rotation)));
+                        var collider = shapes[i];
+                        var shape = i == 0 ? layer : new JsonObject();
+                        shape["center"] = Coordinates(Vector3.Transform(Position(collider.Vector("m_Center")), world));
+                        if (collider.Kind == "BoxCollider")
+                        {
+                            shape["boxSize"] = Coordinates(Vector3.Clamp(Vector3.Abs(collider.Vector("m_Size", 1)) * scale, new(.01f), new(1e5f)));
+                            shape["boxRotation"] = layer["ownerRotation"]!.DeepClone();
+                        }
+                        else shape["radius"] = Math.Clamp(collider.Num("m_Radius", .5f) * Math.Max(scale.X, Math.Max(scale.Y, scale.Z)), .01f, 1e5f);
+                        if (i > 0) extras!.Add(shape);
                     }
-                    else layer["radius"] = Math.Clamp(collider.Num("m_Radius", .5f) * Math.Max(scale.X, Math.Max(scale.Y, scale.Z)), .01f, 1e5f);
-                    Note("O volume local acompanha o objeto original. A forma vem do primeiro colisor compatível.");
+                    if (extras != null) layer["additionalShapes"] = extras;
+                    Note("O volume local acompanha o objeto original e usa a união das caixas e esferas ativas na importação.");
                 }
                 layers.Add(layer);
             }

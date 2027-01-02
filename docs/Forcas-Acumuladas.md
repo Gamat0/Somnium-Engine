@@ -17,7 +17,7 @@ var longa = corpo.GetAccumulatedForce(.04f);
 
 `GetAccumulatedForce()` usa `Time.fixedDeltaTime`. O intervalo explícito deve ser finito e positivo. A consulta preserva o passo real. Apenas a contribuição de `Impulse` e `VelocityChange` varia com a duração consultada. O motor armazena a aceleração e a variação de velocidade no momento da aplicação. Se a massa mudar antes da simulação, a força equivalente passa a refletir a nova massa.
 
-`maxLinearVelocity` limita o módulo da velocidade 3D antes do solucionador, em m/s. A direção é preservada. O padrão é 10¹⁶. A gravidade e os contatos ainda podem alterar a velocidade durante o passo.
+`maxLinearVelocity` limita o módulo da velocidade 3D antes do solucionador, em m/s. A direção é preservada. O padrão é 10¹⁶. O núcleo soma a gravidade, aplica o arrasto e limita a velocidade resultante antes de resolver os contatos. Uma colisão ainda pode mudar a velocidade.
 
 No Inspetor do Windows ou da Web, selecione um corpo dinâmico 3D e abra **Corpo rígido → Movimento inicial → Limitar velocidade**. Na janela de física do Windows, a mesma opção fica em **Velocidade e rotação**. Ao ativar, o campo começa em 100 m/s. Digite o limite desejado e salve o projeto. O valor 0 continua ativo depois de reabrir. Para voltar ao padrão, desmarque a opção. Projetos sem o campo e valores de 10¹⁶ aparecem com a opção desligada.
 
@@ -26,6 +26,12 @@ No Inspetor do Windows ou da Web, selecione um corpo dinâmico 3D e abra **Corpo
 `Rigidbody2D.totalForce` soma forças contínuas em coordenadas mundiais. Atribua um vetor para substituir a soma ou `Vector2.zero` para zerá-la. O impulso 2D altera a velocidade imediatamente e fica fora da soma. A integração usa a massa efetiva do passo, inclusive com `useAutoMass`. Se `simulated` permanecer falso durante o passo, a força expira sem deslocar o corpo.
 
 Use `AddForceX` e `AddForceY` nos eixos mundiais e `AddRelativeForceX` e `AddRelativeForceY` nos locais. Consulte os componentes em `linearVelocityX` e `linearVelocityY`.
+
+### Limitar a distância por passo
+
+`Physics2D.maxTranslationSpeed` controla o **deslocamento máximo por passo**. Um valor de 2 permite avançar até 2 m num passo de 1/60 s, o equivalente a 120 m/s. O limite se aplica ao comprimento do vetor no plano, depois do efeito dos eixos livres e do arrasto. Os subpassos de contato não multiplicam a distância permitida.
+
+O valor inicial de uma cena nova em branco é 100. Para desativar, desmarque **Limitar translação** ou atribua `float.PositiveInfinity` durante a partida. O menor valor finito configurável é 0,0001. Projetos antigos sem esse campo continuam sem limite.
 
 ## Compatibilidade
 

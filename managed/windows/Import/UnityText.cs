@@ -171,6 +171,7 @@ internal sealed record UnityDocument(string Title, string Extension, string Guid
     internal bool LinearTexture { get; init; }
     internal string[] ImportNotes { get; init; } = [];
     internal UnityRenderSettings? RenderSettings { get; init; }
+    internal UnitySceneGravity? GravitySource { get; init; }
     // O leitor descarta comentários e campos sem conversão. Guarde só o resumo
     // do original, antes de perder esses dados ou de converter uma malha em GLB.
     string? SourceHash { get; init; }
@@ -241,6 +242,7 @@ internal sealed record UnityDocument(string Title, string Extension, string Guid
     {
         if (files.Length is < 1 or > 128) throw new InvalidDataException("Selecione de 1 a 128 arquivos ou pacotes.");
         var result = new List<UnityDocument>();
+        var gravity = new Dictionary<string, UnitySceneGravity>(StringComparer.OrdinalIgnoreCase);
         var guids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var notes = new List<string>();
         long bytes = 0, compressed = 0, payloadSize = 0;
@@ -352,7 +354,12 @@ internal sealed record UnityDocument(string Title, string Extension, string Guid
                 }
                 Add(Resource(Path.GetFileNameWithoutExtension(path), ext, guid, hints, payload, source));
             }
-            else Add(Parse(Path.GetFileNameWithoutExtension(path), ext, guid, Read(path, 32 * 1024 * 1024)));
+            else
+            {
+                var doc = Parse(Path.GetFileNameWithoutExtension(path), ext, guid, Read(path, 32 * 1024 * 1024));
+                if (ext == ".unity") doc = doc with { GravitySource = UnitySceneGravity.Find(path, gravity) };
+                Add(doc);
+            }
         }
         if (result.Count == 0 && files.Any(UnityRenderSettings.IsSettings))
             throw new InvalidDataException("Selecione também uma cena, um prefab ou um material para analisar a qualidade da origem.");

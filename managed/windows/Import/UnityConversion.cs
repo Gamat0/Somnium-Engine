@@ -34,7 +34,13 @@ internal sealed partial class Studio
             this.catalog = catalog; empty = emptyScene; this.input = input;
             Draft = original.DeepClone().AsObject();
             string fingerprint = BatchKey(original, input);
-            if (!explicitCopy && FindBatch(fingerprint)) return;
+            if (!explicitCopy && FindBatch(fingerprint))
+            {
+                if (input.Any(d => d.GravitySource != null))
+                    Note("A gravidade das cenas existentes e os limites 2D foram mantidos. " +
+                        "Importe uma cópia para usar os ajustes atuais da origem.");
+                return;
+            }
             foreach (var warning in input.SelectMany(doc => doc.ImportNotes)) Note(warning);
             if (port != null)
             {
@@ -165,9 +171,17 @@ internal sealed partial class Studio
         {
             var suns = new Dictionary<long, JsonObject>();
             var list = Build(doc, new HashSet<UnityDocument>(), null, suns: suns);
+            // Um relatório anexado à mão a uma cena avulsa não identifica sua origem.
+            if (doc.GravitySource != null && RenderSettings?.CommonLdr32 == true)
+                foreach (var item in list)
+                    if (item["camera"] is JsonObject view && view.S("pipelineData") == "urp")
+                    {
+                        view["colorGradingMode"] = "ldr";
+                        view["colorGradingLutSize"] = 32;
+                    }
             var scene = empty.DeepClone().AsObject();
             var fallback = scene.Objects("entities").First(o => o["camera"] != null).DeepClone().AsObject();
-            scene["id"] = Id(); scene["name"] = Unique("scenes", doc.Title); scene["gravity"] = -9.81;
+            scene["id"] = Id(); scene["name"] = Unique("scenes", doc.Title);
             scene.Remove("editorView");
             scene.Remove("sun");
             scene.Remove("skyImage");
@@ -202,9 +216,11 @@ internal sealed partial class Studio
                 foreach (var e in list.Where(o => physics2d.Contains(o.S("id"))))
                     if (e["collider"]?["joint"] is JsonObject joint && joint.S("kind") == "hinge")
                         e["collider"]!.AsObject().Remove("joint");
-                Note("Há corpos 2D e 3D na mesma cena. A simulação usará 3D. Separe os objetos 2D para importar as dobradiças deles.");
+                Note("Há corpos 2D e 3D na mesma cena. A simulação usará 3D. A gravidade 3D vale para a cena toda, sem o limite 2D. " +
+                    "Separe os objetos 2D para importar as dobradiças deles.");
             }
             scene["mode"] = flat ? "2D" : "3D";
+            UnitySceneGravity.Apply(doc, flat, scene, Note);
             if (camera == null)
             {
                 fallback["id"] = Id(); fallback["name"] = "Câmera da Somnium";

@@ -1,5 +1,17 @@
 # Histórico da Somnium
 
+## 0.19.0 Beta
+
+- Cenas em branco começam com gravidade de −9,81 m/s² em Y. Ajuste cada eixo no Windows ou na Web, salve e use Desfazer para comparar. Os oito jogos de exemplo e os documentos existentes conservam os próprios valores.
+- Em 2D é possível definir a distância máxima por passo. Em cenas com esse limite ou com movimento importado, `MovePosition` calcula o trajeto na simulação. O contato do círculo com uma face reta ganhou correção de posição e proteção contra a travessia em avanços longos.
+- Nas cenas importadas em 3D, os sensores entre primitivas avaliam a pose inicial. Entrada e permanência podem ocorrer no mesmo passo. A exportação conserva essa regra.
+- Um corpo distante deixou de alterar o voo livre de outro. A gravidade, o arrasto e o limite de velocidade 3D passam a respeitar o passo completo. Melhoramos o apoio de caixas sob gravidade inclinada e a detecção de repouso de corpos isolados.
+- Em 3D, a área de contato e a combinação dos materiais influem na partida e na frenagem de peças com rotação travada. O deslizamento de peças finas sobre um piso livre conserva o passo inteiro quando o trajeto permanece sobre a base e longe de outras colisões.
+- O importador lê a gravidade da cena a partir da configuração local, informa diferenças no passo físico e reconhece configurações de gradação de cor compatíveis.
+- A iluminação direta das câmeras URP respeita melhor a rugosidade e a resposta dos metais. Câmeras URP e HDRP usam perfis próprios para luzes próximas. Também ajustamos névoa, recorte de materiais, mistura de transparências e a proteção contra estouro de brilho em HDR.
+- Em luzes pontuais e holofotes 3D, **Raio HDRP (m)** controla a intensidade perto da fonte. O Windows importa o raio explícito da luz. Windows e Web preservam o valor zero e usam 0,025 m quando o campo está ausente.
+- O Hub mantém projetos indisponíveis nos recentes. Use **Localizar** para indicar o novo caminho ou **Verificar** para tentar de novo. Ao abrir o mesmo arquivo por caminhos equivalentes, o Hub procura a janela já aberta.
+
 ## 0.18.0 Beta
 
 - No Windows, salvar detecta se um projeto portátil mudou em outro programa, mesmo com a mesma data e o mesmo tamanho. Na Web, se duas abas editarem o mesmo projeto, é possível guardar uma cópia sem perder a outra edição.

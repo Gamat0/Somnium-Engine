@@ -1,5 +1,11 @@
 # Luz, superfícies e sombras no Direct3D 12
 
+## Raio das luzes próximas
+
+Selecione uma luz pontual ou um holofote em uma cena 3D e ajuste **Raio HDRP (m)**. Para ver o efeito, use o perfil HDRP na câmera base e aproxime a luz de uma superfície fosca. Altere o raio de 0,012 para 0,125 m, mantendo a potência e o alcance. O raio maior reduz o pico de brilho perto da fonte. A largura da penumbra, o filtro da sombra e o ângulo do cone têm controles próprios.
+
+O projeto guarda o raio em metros no campo opcional `sourceRadius`, de 0 a 1.000. O importador para Windows lê `m_ShapeRadius` do componente de luz pontual ou holofote. Se o campo estiver ausente, o perfil usa 0,025 m. Zero explícito é válido. O perfil padrão e o URP preservam o valor para uso futuro sem aplicar o ajuste. A mesma regra vale na Web.
+
 ## Sombras solares
 
 Quando uma sombra atravessa o limite da projeção ortográfica do sol, uma linha reta podia aparecer sobre o piso. O renderizador agora reduz suavemente a oclusão nos últimos 24 texels até a face mais próxima do volume. A largura equivale a 2,34% do lado do mapa atual de 1024 texels. Nos cantos vale a menor distância, inclusive em profundidade.

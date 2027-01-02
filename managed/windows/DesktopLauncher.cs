@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace Somnium.Windows;
 
@@ -17,7 +18,43 @@ internal sealed record ProjectRequest(ProjectKind Kind, string Source, string? T
         path = Path.GetFullPath(path);
         return Directory.Exists(path) ? Path.Combine(path, ProjectTree.Entry) : path;
     }
-    internal static string Key(string path) => "editor/" + ProjectPath(path).ToUpperInvariant();
+    // A reserva é do caminho efetivo, inclusive por junção, nome curto ou prefixo estendido.
+    // O arquivo pode ser substituído a cada salvamento. Seu identificador em disco não é estável.
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    static extern SafeFileHandle CreateFileW(string path, uint access, FileShare share, nint security,
+        FileMode mode, uint flags, nint template);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    static extern uint GetFinalPathNameByHandleW(SafeFileHandle file, [Out] char[] name, uint capacity, uint flags);
+
+    static string RegistrationPath(string path)
+    {
+        // Acesso só aos metadados. Para Salvar como, resolva o ancestral que já existe.
+        const uint BackupSemantics = 0x02000000;
+        string? current = path;
+        while (current != null)
+        {
+            using var handle = CreateFileW(current, 0, FileShare.ReadWrite | FileShare.Delete, 0, FileMode.Open, BackupSemantics, 0);
+            if (handle.IsInvalid)
+            {
+                if (Marshal.GetLastWin32Error() is not (2 or 3)) break;
+                current = Path.GetDirectoryName(current);
+                continue;
+            }
+            char[] buffer = new char[512];
+            uint count = GetFinalPathNameByHandleW(handle, buffer, (uint)buffer.Length, 0);
+            if (count >= buffer.Length && count <= 32768)
+            {
+                buffer = new char[count];
+                count = GetFinalPathNameByHandleW(handle, buffer, (uint)buffer.Length, 0);
+            }
+            if (count > 0 && count < buffer.Length)
+                path = Path.Join(new string(buffer, 0, (int)count), path[current.Length..]);
+            break;
+        }
+        if (path.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase)) return @"\\" + path[8..];
+        return path.StartsWith(@"\\?\", StringComparison.Ordinal) && path.Length > 6 && path[5] == ':' ? path[4..] : path;
+    }
+    internal static string Key(string path) => "editor/" + RegistrationPath(ProjectPath(path)).ToUpperInvariant();
 
     internal static ProjectRequest? Parse(string[] args)
     {
@@ -97,6 +134,7 @@ internal static class DesktopLauncher
             }
             SetCurrentProcessExplicitAppUserModelID("Somnium.Engine.Editor");
         }
+        if (request is { Kind: ProjectKind.File } && !NeedsEditor(request.Source)) return 0;
         using var window = new Studio(args, request);
         bool preview = !player && !automated && args.Length >= 3 && args[0] == "--try-template";
         using var trial = preview ? WindowInstance.TryAcquire(PreviewKey(args[1],args[2]), window) : null;
@@ -134,9 +172,18 @@ internal static class DesktopLauncher
     {
         if (!WindowInstance.Activate(HubKey)) Start("Somnium.Hub.exe", warp, null);
     }
+    // O registro atômico em BindProject continua decidindo uma corrida entre dois processos.
+    internal static bool NeedsEditor(string path)
+    {
+        HubProjects.RequireOutsideTrash(path);
+        if (WindowInstance.Activate(ProjectRequest.Key(path))) return false;
+        if (!File.Exists(path))
+            throw new IOException("Projeto indisponível. Atualize o Hub com F5 e use Localizar se o arquivo mudou de lugar.\n" + path);
+        return true;
+    }
     internal static int? OpenEditor(ProjectRequest? request, bool warp)
     {
-        if (request == null || request.Kind == ProjectKind.File && WindowInstance.Activate(ProjectRequest.Key(request.Source))) return null;
+        if (request == null || request.Kind == ProjectKind.File && !NeedsEditor(request.Source)) return null;
         return Start("Somnium.Editor.exe", warp, request);
     }
 

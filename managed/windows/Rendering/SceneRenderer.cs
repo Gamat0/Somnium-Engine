@@ -290,7 +290,8 @@ public sealed partial class SceneRenderer : IDisposable
         }
     }
 
-    FrameData BeginFrame(JsonObject project, JsonObject scene, JsonObject? cameraOverride, double time, Node? camera)
+    FrameData BeginFrame(JsonObject project, JsonObject scene, JsonObject? cameraOverride, double time, Node? camera,
+                         bool hdrp = false)
     {
         var settings = (cameraOverride ?? camera?.Entity)?["camera"];
         bool disabled = cameraOverride == null && camera == null && nodes.Exists(n => n.Entity["camera"] != null);
@@ -392,13 +393,29 @@ public sealed partial class SceneRenderer : IDisposable
                     float softness = isSpot ? Math.Clamp(Number(l["penumbra"]), 0, 1) : 0;
                     var spot = isSpot ? new Vector4(RotateLight(n, -Vector3.UnitZ), l["spotAngle"] == null ? .5f : MathF.Cos(angle)) : default;
                     float inner = softness > 0 ? MathF.Cos(angle * (1 - softness)) : 0;
+                    // O semiângulo interno é menor que 90°. O sinal livre escolhe a curva.
+                    if (softness > 0 && Flag(l["quadraticSpot"])) inner = -inner;
                     float shadowStrength = Lighting && Flag(project["shadows"]) &&
                         Flag(settings?["renderShadows"], true) && Flag(l["shadows"])
                         ? Math.Clamp(Number(l["shadowStrength"], 1), 0, 1) : 0;
+                    bool hard = Flag(l["hardShadows"]);
+                    float shadowMode = hard ? 1f : 0f;
+                    if (hdrp && (isSpot || type == "point"))
+                    {
+                        float radius = Math.Clamp(Number(l["sourceRadius"], .025f), 0, 1000);
+                        if (radius != .025f)
+                        {
+                            // W ainda distingue sombra rígida por >= .5. Leve o raio na própria fonte,
+                            // inclusive para até quatro luzes, pois o caminho compacto não tem Cone.
+                            float code = 3f + 1000f * radius;
+                            shadowMode = hard ? code : -code;
+                            needsLightGrid = true;
+                        }
+                    }
                     needsLightGrid |= softness > 0 || shadowStrength > 0;
                     localSourceIds.Add(n.Id);
                     localSources.Add(new LocalLight { Light = light, Direction = spot,
-                        Cone = new(inner, shadowStrength, 0, Flag(l["hardShadows"]) ? 1f : 0f) });
+                        Cone = new(inner, shadowStrength, 0, shadowMode) });
                     switch (points++)
                     {
                         case 0: frame.Light0 = light; frame.Direction0 = spot; break;
@@ -451,6 +468,9 @@ public sealed partial class SceneRenderer : IDisposable
                 if (file is JsonObject obj) assets[Text(obj["id"])] = obj;
         ReadScene(project, scene);
         var primary = cameraOverride == null ? MainCamera(scene) : null;
+        // A pilha inteira usa o perfil da Base, mesmo com uma lente própria ou sem pós-processamento.
+        var profileSource = cameraOverride == null ? primary : MainCamera(scene);
+        var profile = Text(cameraOverride?["camera"]?["pipelineData"] ?? profileSource?.Entity["camera"]?["pipelineData"]);
         CollectOverlays(primary);
         ApplyScreens(project, ShowEffects && Shading is SceneShading.Shaded or SceneShading.ShadedWire
             ? primary?.Entity["camera"] : null);
@@ -468,13 +488,19 @@ public sealed partial class SceneRenderer : IDisposable
             {
                 overlayPass = layer != 0;
                 var camera = overlayPass ? overlayCameras[layer - 1] : primary;
-                var frame = BeginFrame(project, scene, cameraOverride, time, camera);
+                var frame = BeginFrame(project, scene, cameraOverride, time, camera, profile == "hdrp");
                 if (!overlayPass)
                 {
                     // Volume e FXAA da Base são aplicados uma única vez na composição.
                     ColorEffects = ShowEffects && Shading is SceneShading.Shaded or SceneShading.ShadedWire
                         ? ColorVolume.BlendLayers(frameVolumes, volumeOrigin, volumeMask, VolumeOwner, fxaa) : default;
-                    gpu.SetVolume(ColorEffects);
+                    var settings = ColorEffects.GrainSettings;
+                    settings.Z = profile switch { "urp" => 1, "hdrp" => 2, _ => 0 };
+                    // Gradação LDR e alvo HDR são independentes. Dados ausentes preservam o caminho anterior.
+                    var grading = cameraOverride?["camera"] ?? profileSource?.Entity["camera"];
+                    settings.W = profile == "urp" && Text(grading?["colorGradingMode"]) == "ldr" &&
+                        Number(grading?["colorGradingLutSize"]) == 32 ? 32f : 0f;
+                    gpu.SetVolume(ColorEffects with { GrainSettings = settings });
                 }
                 int triangles = TriangleCount;
                 BuildDraws(scene, ref frame, time, layer == passes - 1 ? overlay : null, hiddenId);
@@ -503,7 +529,7 @@ public sealed partial class SceneRenderer : IDisposable
         finally
         {
             // Projeções, raios de seleção e estatísticas continuam referidos à Base.
-            if (overlayPass) BeginFrame(project, scene, null, time, primary);
+            if (overlayPass) BeginFrame(project, scene, null, time, primary, profile == "hdrp");
             overlayPass = false;
         }
     }

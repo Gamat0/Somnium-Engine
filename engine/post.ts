@@ -70,6 +70,68 @@ const toQuaternion = ([x, y, z]: number[] = [0, 0, 0]) => {
   const r = Math.PI / 180
   return new T.Quaternion().setFromEuler(new T.Euler(x * r, y * r, z * r, 'YXZ'))
 }
+// A transformação do dono é comum a todas as formas do volume.
+function volumeDistance(p: Volume, eye: T.Vector3, owner?: VolumeOwner) {
+  const ratio = new T.Vector3(1, 1, 1)
+  let radiusScale = 1
+  let transform:
+    | {
+        origin: T.Vector3
+        inverse: T.Quaternion
+        pose: T.Quaternion
+        translation: T.Vector3
+        turn: T.Quaternion
+      }
+    | undefined
+  if (owner) {
+    const pose = new T.Quaternion(),
+      translation = new T.Vector3(),
+      scale = new T.Vector3()
+    owner.world.decompose(translation, pose, scale)
+    if (!Number.isFinite(pose.lengthSq())) return Infinity
+    const authored = new T.Vector3(...(p.ownerScale ?? [1, 1, 1]))
+    for (const k of ['x', 'y', 'z'] as const) {
+      authored[k] = Math.max(Math.abs(authored[k]), 1e-6)
+      scale[k] = Math.abs(scale[k])
+    }
+    ratio.copy(scale).divide(authored)
+    const inverse = toQuaternion(p.ownerRotation).invert()
+    transform = {
+      origin: new T.Vector3(...(p.ownerOrigin ?? [0, 0, 0])),
+      inverse,
+      pose,
+      translation,
+      turn: new T.Quaternion().multiplyQuaternions(pose, inverse),
+    }
+    radiusScale = Math.max(scale.x, scale.y, scale.z) / Math.max(authored.x, authored.y, authored.z)
+  }
+  const delta = new T.Vector3()
+  function distance(shape: NonNullable<Volume['additionalShapes']>[number]) {
+    delta.fromArray(shape.center)
+    if (transform) {
+      const { origin, inverse, pose, translation } = transform
+      delta.sub(origin).applyQuaternion(inverse).multiply(ratio).applyQuaternion(pose).add(translation)
+    }
+    delta.sub(eye)
+    if (!shape.boxSize) return delta.length() - (shape.radius ?? 0) * radiusScale
+    const box = toQuaternion(shape.boxRotation)
+    if (transform) box.premultiply(transform.turn)
+    delta.applyQuaternion(box.invert())
+    return Math.hypot(
+      Math.max(0, Math.abs(delta.x) - shape.boxSize[0] * ratio.x * 0.5),
+      Math.max(0, Math.abs(delta.y) - shape.boxSize[1] * ratio.y * 0.5),
+      Math.max(0, Math.abs(delta.z) - shape.boxSize[2] * ratio.z * 0.5),
+    )
+  }
+  let d = distance(p)
+  if (p.additionalShapes) {
+    for (const shape of p.additionalShapes) {
+      if (d <= 0) break
+      d = Math.min(d, distance(shape))
+    }
+  }
+  return d
+}
 export function blendVolumes(
   volumes: Volume[],
   eye: T.Vector3,
@@ -109,42 +171,7 @@ export function blendVolumes(
     if (!(mask & (1 << (owner?.layer ?? p.layer ?? 0)))) continue
     let t = p.weight
     if (p.local) {
-      const center = new T.Vector3(...p.center)
-      const ratio = new T.Vector3(1, 1, 1),
-        turn = new T.Quaternion()
-      let radius = p.radius
-      if (owner) {
-        const pose = new T.Quaternion(),
-          translation = new T.Vector3(),
-          scale = new T.Vector3()
-        owner.world.decompose(translation, pose, scale)
-        if (!Number.isFinite(pose.lengthSq())) continue
-        const authored = new T.Vector3(...(p.ownerScale ?? [1, 1, 1]))
-        for (const k of ['x', 'y', 'z'] as const) {
-          authored[k] = Math.max(Math.abs(authored[k]), 1e-6)
-          scale[k] = Math.abs(scale[k])
-        }
-        ratio.copy(scale).divide(authored)
-        const inverse = toQuaternion(p.ownerRotation).invert()
-        turn.multiplyQuaternions(pose, inverse)
-        center
-          .sub(new T.Vector3(...(p.ownerOrigin ?? [0, 0, 0])))
-          .applyQuaternion(inverse)
-          .multiply(ratio)
-          .applyQuaternion(pose)
-          .add(translation)
-        radius *= Math.max(scale.x, scale.y, scale.z) / Math.max(authored.x, authored.y, authored.z)
-      }
-      const delta = eye.clone().sub(center)
-      let d = delta.length() - radius
-      if (p.boxSize) {
-        delta.applyQuaternion(turn.multiply(toQuaternion(p.boxRotation)).invert())
-        delta.set(Math.abs(delta.x), Math.abs(delta.y), Math.abs(delta.z))
-        d = delta
-          .sub(new T.Vector3(...p.boxSize).multiply(ratio).multiplyScalar(0.5))
-          .max(new T.Vector3())
-          .length()
-      }
+      const d = volumeDistance(p, eye, owner)
       if (d > 0) {
         if (d >= p.falloff) continue
         const f = d / p.falloff
@@ -338,10 +365,40 @@ export function screenProgram(lens: Entity['camera'], library?: Material[]): Scr
   return code ? { code, strengths } : undefined
 }
 
+// Use a grade LDR somente na câmera que informa a resolução e o perfil.
+// O alvo de renderização pode ser HDR mesmo com uma grade de saída LDR.
+const resolveGrade = /* glsl */ `
+  vec3 floorToHalf(vec3 x) {
+    // Em [0,1], mantenha os dez bits altos da fração. Abaixo de 2^-14
+    // o espaçamento do formato de 16 bits fica constante em 2^-24.
+    vec3 normal = uintBitsToFloat(floatBitsToUint(x) & uvec3(0xffffe000u));
+    vec3 sub = floor(x * 16777216.0) / 16777216.0;
+    return mix(sub, normal, greaterThanEqual(x, vec3(1.0 / 16384.0)));
+  }
+  vec3 ldrNode(vec3 coord) {
+    return min(vec3(253.0), roundEven(floorToHalf(coord / 31.0) * 255.0)) / 255.0;
+  }
+  vec3 finishColor(vec2 uv) {
+    if (glare.w <= 0.0) return sceneSample(uv);
+    if (grainSettings.w == 32.0 && glare.w == 1.0 && glare.x == 0.0 &&
+        all(equal(grade.yzw, vec3(0.0))) && all(equal(lens, vec4(0.0))) &&
+        all(equal(film, vec4(1.0, 1.0, 1.0, 0.0))) && all(equal(balance.xy, vec2(0.0))) &&
+        mixRed.w == 0.0 && splitHighlights.w == 0.0 && grainSettings.y == 0.0) {
+      vec3 samplePoint = clamp(sceneSample(uv) * exp2(grade.x), 0.0, 1.0) * 31.0;
+      vec3 low = min(vec3(30.0), floor(samplePoint));
+      vec3 blend = samplePoint - low;
+      blend.xy = roundEven(blend.xy * 256.0) / 256.0;
+      return floorToHalf(mix(ldrNode(low), ldrNode(low + 1.0), blend));
+    }
+    return compositeColor(uv, timeSeconds);
+  }
+`
+
 export class ColorPass {
   private scene = new T.Scene()
   private camera = new T.Camera()
   private target: T.WebGLRenderTarget
+  private blendSamples?: number
   private blur: T.WebGLRenderTarget[]
   private texel = new T.Vector4()
   private uniforms = {
@@ -380,7 +437,7 @@ export class ColorPass {
       'extractGlow(vScreen)',
       'blurGlow(vScreen,vec2(screenTexel.z,0.0))',
       'blurGlow(vScreen,vec2(0.0,screenTexel.w))',
-      'glare.w > 0.0 ? compositeColor(vScreen,timeSeconds) : sceneSample(vScreen)',
+      'finishColor(vScreen)',
     ].map(
       (expression, i) =>
         new T.ShaderMaterial({
@@ -402,6 +459,7 @@ export class ColorPass {
         vec3 sceneSample(vec2 p){return texture2D(sceneMap,p).rgb;}
         vec3 glowSample(vec2 p){return texture2D(glowMap,p).rgb;}
         ${snippet('GRADE')}
+        ${i === 3 ? resolveGrade : ''}
         void main(){
           gl_FragColor=vec4(${expression},1.0);
           ${i === 3 ? '/*SOMNIUM_FULLSCREEN*/\n#include <colorspace_fragment>' : ''}
@@ -413,11 +471,24 @@ export class ColorPass {
     this.mesh.frustumCulled = false
     this.scene.add(this.mesh)
   }
+  // Quando a mistura sai do canvas, preserve MSAA onde tanto o HDR quanto
+  // a profundidade aceitam a mesma contagem de amostras.
+  private supportedSamples() {
+    const gl = this.renderer.getContext() as WebGL2RenderingContext
+    if (!gl.getContextAttributes()?.antialias) return 0
+    const samples = (format: number) =>
+      gl.getInternalformatParameter(gl.RENDERBUFFER, format, gl.SAMPLES) as Int32Array | null
+    const rgb = samples(gl.RGBA16F)
+    const depth = samples(gl.DEPTH_COMPONENT24)
+    for (const n of [4, 2]) if (rgb?.includes(n) && depth?.includes(n)) return n
+    return 0
+  }
   render(
     compose: () => void,
     grade: NonNullable<ReturnType<typeof blendVolumes>>,
     time: number,
     program?: ScreenProgram,
+    antialiasBlend = false,
   ) {
     const code = program?.code ?? ''
     if (this.variant !== code) {
@@ -430,6 +501,11 @@ export class ColorPass {
     if (program) this.uniforms.screenStrength.value.copy(program.strengths)
     const r = this.renderer,
       destination = r.getRenderTarget()
+    const samples = antialiasBlend ? (this.blendSamples ??= this.supportedSamples()) : 0
+    if (this.target.samples !== samples) {
+      this.target.dispose()
+      this.target.samples = samples
+    }
     const { width: w, height: h } = r.domElement
     const bx = Math.max(1, Math.ceil(w / 4)),
       by = Math.max(1, Math.ceil(h / 4))

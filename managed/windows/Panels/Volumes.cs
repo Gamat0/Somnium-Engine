@@ -155,7 +155,7 @@ internal sealed partial class Studio
                 var next = preset.DeepClone().AsObject();
                 next.Remove("priority");
                 foreach (string key in new[] { "enabled", "weight", "local", "center", "radius", "falloff" }) next[key] = Profile[key]?.DeepClone();
-                foreach (string key in new[] { "boxSize", "boxRotation", "quadraticFalloff", "layer",
+                foreach (string key in new[] { "boxSize", "boxRotation", "additionalShapes", "quadraticFalloff", "layer",
                     "owner", "ownerOrigin", "ownerScale", "ownerRotation", "priority" })
                     if (Profile[key] != null) next[key] = Profile[key]!.DeepClone();
                 List[selected] = next;
@@ -178,17 +178,18 @@ internal sealed partial class Studio
             {
                 if (SceneData.Vec(p["ownerOrigin"]) == center && SceneData.Vec(p["ownerScale"]) == scale &&
                     SceneData.Vec(p["ownerRotation"]) == angles && LayerIndex(node) == p.N("layer")) return true;
-                if (!ColorVolume.Resolve(p, new ColorVolume.Owner(pose, true, LayerIndex(node)),
-                    out var at, out var ratio, out var turn, out float radius)) return false;
-                p["center"] = Coordinates(at);
-                p["radius"] = Math.Clamp(radius, .01f, 100000);
-                if (p["boxSize"] != null)
+                if (!ColorVolume.TrySpace(p, new ColorVolume.Owner(pose, true, LayerIndex(node)), out var space)) return false;
+                void Rebase(JsonObject shape)
                 {
-                    p["boxSize"] = Coordinates(Vector3.Clamp(SceneData.Vec(p["boxSize"]) * ratio, new(.01f), new(100000)));
-                    var old = SceneData.Vec(p["boxRotation"]) * (MathF.PI / 180);
-                    var next = turn * Quaternion.CreateFromYawPitchRoll(old.Y, old.X, old.Z);
-                    p["boxRotation"] = Coordinates(Euler(Matrix4x4.CreateFromQuaternion(next)));
+                    shape["center"] = Coordinates(space.Center(shape));
+                    if (shape["radius"] != null)
+                        shape["radius"] = Math.Clamp(SceneData.Number(shape["radius"]) * space.RadiusScale, .01f, 100000);
+                    if (shape["boxSize"] == null) return;
+                    shape["boxSize"] = Coordinates(Vector3.Clamp(SceneData.Vec(shape["boxSize"]) * space.Ratio, new(.01f), new(100000)));
+                    shape["boxRotation"] = Coordinates(Euler(Matrix4x4.CreateFromQuaternion(space.Rotation(shape))));
                 }
+                Rebase(p);
+                foreach (var shape in p.Objects("additionalShapes")) Rebase(shape);
             }
             p["owner"] = node.S("id"); p["layer"] = LayerIndex(node);
             p["ownerOrigin"] = Coordinates(center); p["ownerRotation"] = Coordinates(angles); p["ownerScale"] = Coordinates(scale);

@@ -11,6 +11,8 @@ const entries = [
   ['tests/web-culling.mjs'],
   ['tests/web-sprite-light.mjs'],
   ['tests/web-local-lights.mjs'],
+  ['tests/web-spot-cone.mjs'],
+  ['tests/web-universal-light.mjs'],
   ['tests/web-local-shadows.mjs'],
   ['tests/web-grid.mjs'],
   ['tests/web-terrain.mjs'],

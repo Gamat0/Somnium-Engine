@@ -13,6 +13,11 @@ import './distance2d'
 import './pendulum-study'
 import './mixed-surfaces'
 import './friction'
+import './translation-limit-2d'
+import './move-position-2d'
+import './trigger-start'
+import './contact-face-2d'
+import './scene-gravity-vector'
 import './scene-camera'
 import './camera-stack-api'
 import './colors-api'
@@ -26,6 +31,7 @@ import './additive'
 import './scene-volumes'
 import './unity-api'
 import './pipeline-api'
+import './light-source-radius'
 import './volume-api'
 import './renderer-api'
 import './hierarchy-activity'
@@ -40,6 +46,7 @@ import './body-simulation2d'
 import './animation'
 import './contact-api'
 import './contact-behavior'
+import './sleep-transitions'
 import './impact-rotation'
 import './oriented-bounds'
 import './oriented-queries'
@@ -94,6 +101,10 @@ function tap(w: World, code: string) {
 for (const t of templates)
   test('Ciclo do projeto · ' + t.name, () => {
     const original = makeProject(t.key, t.name)
+    for (const scene of original.scenes) {
+      if (t.key === 'flat' || t.key === 'space') assert.equal(scene.gravity, -9.81)
+      assert.equal(scene.maxTranslationSpeed2D, t.key === 'flat' ? 100 : undefined)
+    }
     const serialized = JSON.stringify(original)
     const p = validate(JSON.parse(serialized))
     assert.deepEqual(problems(p), [])

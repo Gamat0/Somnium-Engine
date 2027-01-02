@@ -2,11 +2,11 @@
 
 Crie jogos 2D e 3D com regras visuais e C#. A Somnium é gratuita, tem código aberto sob a licença MIT e funciona localmente, sem conta. Comece com um dos [oito jogos editáveis](docs/Modelos-e-estilos.md), siga uma aula da [Oficina de luz e movimento](docs/Oficina-de-luz-Windows.md) ou abra uma cena vazia.
 
-## Teste a beta 0.18.0
+## Teste a beta 0.19.0
 
-[Baixar para Windows x64](https://github.com/Gamat0/Somnium-Engine/releases/download/v0.18.0/Somnium-0.18.0-Windows-x64.zip) · [Baixar para Web](https://github.com/Gamat0/Somnium-Engine/releases/download/v0.18.0/Somnium-0.18.0-Web.zip) · [Exemplos, fontes e somas de verificação](https://github.com/Gamat0/Somnium-Engine/releases/tag/v0.18.0)
+[Baixar para Windows x64](https://github.com/Gamat0/Somnium-Engine/releases/download/v0.19.0/Somnium-0.19.0-Windows-x64.zip) · [Baixar para Web](https://github.com/Gamat0/Somnium-Engine/releases/download/v0.19.0/Somnium-0.19.0-Web.zip) · [Exemplos, fontes e somas de verificação](https://github.com/Gamat0/Somnium-Engine/releases/tag/v0.19.0)
 
-![Boas-vindas da Somnium 0.18.0 com os modelos Prisma, Ilhas de Âmbar e Rota das Estrelas](docs/galeria/boas-vindas.png)
+![Boas-vindas da Somnium com os modelos Prisma, Ilhas de Âmbar e Rota das Estrelas](docs/galeria/boas-vindas.png)
 
 [Começar no Windows](docs/Windows.md) · [Guia do Hub](docs/Hub-Windows.md) · [Histórico](CHANGELOG.md) · [Compilar](docs/Compilacao.md) · [Contribuir](CONTRIBUTING.md) · [Recursos e limites](docs/Recursos-e-limites-Windows.md)
 
@@ -15,6 +15,12 @@ Crie jogos 2D e 3D com regras visuais e C#. A Somnium é gratuita, tem código a
 3. Teste a importação com uma cópia dos seus projetos. A conversão de componentes, scripts e materiais tem [limites conhecidos](docs/Importar-da-Unity-Windows.md). Revise o código antes de executar projetos de terceiros.
 
 Encontrou um problema? [Relate o erro](https://github.com/Gamat0/Somnium-Engine/issues/new?template=erro.md) com o modelo usado, os passos, o resultado esperado e o que apareceu. Informe o sistema, a placa de vídeo e, na Web, o navegador. Remova dados pessoais de capturas e arquivos.
+
+## O que mudou nesta beta
+
+Em uma cena vazia, experimente dar à [gravidade](docs/Contatos-e-Gravidade.md) um componente horizontal. Você pode editar cada eixo no Windows e na Web. Em 2D, também pode escolher a distância máxima percorrida a cada passo. A versão melhora o apoio das caixas, a queda livre e o contato com paredes finas.
+
+Ao [trazer uma cena](docs/Importar-da-Unity-Windows.md), confira os avisos sobre gravidade, perfis de câmera e qualidade de cor. Se mover o projeto para outra pasta, o [Hub](docs/Hub-Windows.md) agora permite localizar o arquivo de novo.
 
 ## O que experimentar
 
@@ -68,7 +74,7 @@ Extraia o pacote **Exemplos** e abra `index.html`. Selecione um jogo, escolha **
 
 ## Da ideia ao primeiro jogo
 
-Na **0.18.0 para Windows**, escolha **Novo projeto**, selecione um modelo e crie o jogo em uma pasta ou em um arquivo portátil. O Hub reúne favoritos, etiquetas pesquisáveis e versões instaladas. A seção **Aprender** oferece nove estudos guiados.
+Na **0.19.0 para Windows**, escolha **Novo projeto**, selecione um modelo e crie o jogo em uma pasta ou em um arquivo portátil. O Hub reúne favoritos, etiquetas pesquisáveis e versões instaladas. A seção **Aprender** oferece nove estudos guiados.
 
 Para organizar a biblioteca, use o menu **…** do projeto. **Remover da lista** preserva os arquivos. **Mover para a lixeira** guarda o projeto até você restaurá-lo ou confirmar a exclusão definitiva pelo título.
 
@@ -82,7 +88,7 @@ Para organizar a biblioteca, use o menu **…** do projeto. **Remover da lista**
 
 Para reaproveitar projetos, veja [como importar da Unity](docs/Importar-da-Unity-Windows.md). A ferramenta do Windows converte [pacotes .unitypackage](docs/Pacote-Unity-Windows.md) e um subconjunto das cenas, prefabs e materiais em texto, sprites e componentes C# compatíveis. Em Tutoriais, **Observatório e Vagalumes** inclui dois estudos editáveis que mostram o resultado.
 
-1. Abra **Somnium.Hub.exe** ou **Somnium.exe** no pacote Windows x64. Na árvore de desenvolvimento, os dois ficam em `dist/Windows-0.18.0`. Mantenha os arquivos da pasta juntos.
+1. Abra **Somnium.Hub.exe** ou **Somnium.exe** no pacote Windows x64. Na árvore de desenvolvimento, os dois ficam em `dist/Windows-0.19.0`. Mantenha os arquivos da pasta juntos.
 2. Selecione um projeto em **Projetos** ou escolha **Modelos → Prisma → Criar projeto**. O editor abre em uma janela própria. Em Prisma, selecione **01_Bloco_Verde**, enquadre com **F** e mova com **W**. Pressione **F5** para jogar, use WASD e Espaço para buscar os cristais e volte ao editor com F5. O comando `Somnium.exe --prisma` abre uma nova cópia diretamente.
 3. Use **Ctrl + S** para salvar no local escolhido. A pasta padrão é Documentos/Somnium/Projetos. As versões anteriores ficam em Backups. **Exportar jogo** gera uma pasta com **Jogar.exe**.
 4. Pressione **F1** ou leia o [guia do Windows](docs/Windows.md) para conhecer os controles, formatos e limitações.
@@ -102,7 +108,7 @@ O Hub, o editor e a interface do jogo no Windows usam C# com Windows Forms. A bi
 - Use `Somnium.exe --luzes` para comparar [materiais e volumes convertidos](docs/Pipelines-Unity-Windows.md). Pressione F5 e alterne as cenas com 1, 2, 3, 4 ou Espaço. Use M para mudar a emissão e o acabamento da esfera URP-Lit pelo C#. Nas cenas 2 e 3, pressione **T** para comparar a gradação Cinema âmbar e **H** para reduzir a exposição.
 - Experimente os modelos **Interruptor** e **Luz por sinal** no [guia de eventos e reutilização em C#](docs/Eventos-e-reuso-Windows.md). No [Laboratório de impactos](docs/Fisica-Avancada-Windows.md), pressione **I** antes de **Espaço** para testar o filtro de colisão da cápsula azul.
 - Veja os scripts dos laboratórios para testar a [adaptação de fontes C# da Unity](docs/API-Unity-Windows.md) com referências, componentes, hierarquia, projeção de câmera e cenas por índice. A cobertura da API e dos pipelines é parcial.
-- Abra **Somnium-0.18.0-Conversor.html** para [avaliar scripts em lote sem conexão](extras/Compatibilidade/LEIA-ME.md). Compare os arquivos, navegue pelos diagnósticos e salve as fontes convertidas ou um projeto .NET 10 que mantém os originais. A ferramenta compila o código em memória e não executa o jogo.
+- Abra **Somnium-0.19.0-Conversor.html** para [avaliar scripts em lote sem conexão](extras/Compatibilidade/LEIA-ME.md). Compare os arquivos, navegue pelos diagnósticos e salve as fontes convertidas ou um projeto .NET 10 que mantém os originais. A ferramenta compila o código em memória e não executa o jogo.
 
 Para validar a importação após compilar a edição nativa, execute `npm.cmd run test:tools`. O [guia da API](docs/API-Unity-Windows.md) descreve as adaptações de scripts e os recursos suportados.
 
@@ -122,7 +128,7 @@ Para reproduzir os testes dos modelos, use `npm.cmd run test:templates -- --all-
 
 ## Explorar o editor Web
 
-Para usar a edição Web sem instalar a engine, extraia o pacote **Somnium-0.18.0-Web.zip** e abra **index.html**. A mesma edição fica em **dist/index.html**, com WebGL 2, WebAssembly e uma biblioteca própria. Na Web, o Hub e o editor continuam na mesma aba. A interface Web oferece também os recursos avançados descritos a seguir. Transfira projetos pelos arquivos .somnium. O manual HTML inclui capítulos do Windows identificados no topo da página.
+Para usar a edição Web sem instalar a engine, extraia o pacote **Somnium-0.19.0-Web.zip** e abra **index.html**. A mesma edição fica em **dist/index.html**, com WebGL 2, WebAssembly e uma biblioteca própria. Na Web, o Hub e o editor continuam na mesma aba. A interface Web oferece também os recursos avançados descritos a seguir. Transfira projetos pelos arquivos .somnium. O manual HTML inclui capítulos do Windows identificados no topo da página.
 
 Escolha **Cena e jogo** no seletor de layout para acompanhar a câmera enquanto trabalha. Arraste abas para formar grupos ou dividir um painel. Salve sua organização e use **Shift + Espaço** para ampliar o painel atual. Há sete layouts iniciais. Os painéis permanecem dentro da janela principal.
 

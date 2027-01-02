@@ -69,6 +69,7 @@ internal static class ColliderGeometry
     {
         internal readonly V Center;
         internal readonly double Radius;
+        private readonly bool centeredAxis2D;
         private readonly V x, y, z;
 
         internal Shape(Collider collider, Vector3 position, Quaternion rotation, bool distanceQuery = false)
@@ -78,6 +79,7 @@ internal static class ColliderGeometry
 
             var q = new V(rotation.x, rotation.y, rotation.z);
             double w = rotation.w, norm = q.Square + w * w;
+            centeredAxis2D = distanceQuery && q.Square == 0 && offset.x == 0 && offset.y == 0;
             if (!double.IsFinite(norm) || !float.IsFinite(position.x) || !float.IsFinite(position.y) ||
                 !float.IsFinite(position.z))
                 throw new ArgumentException("Use posição e rotação finitas para o colisor.");
@@ -96,6 +98,27 @@ internal static class ColliderGeometry
             x = Rotate(new V(half.x, 0));
             y = Rotate(new V(0, half.y));
             z = Rotate(new V(0, 0, half.z));
+        }
+
+        // A distância externa usa o plano mundial e o alcance em float.
+        // Na penetração, meça a projeção das testemunhas já publicadas.
+        // Restrito à margem padrão e a uma face única, sem giro ou offset.
+        internal double DiskGap(Shape disk, V outward, V boxPoint, V diskPoint, double gap)
+        {
+            if (!centeredAxis2D || !disk.centeredAxis2D || Radius != .01 ||
+                (Math.Abs(outward.X) != 1 && Math.Abs(outward.Y) != 1) ||
+                (disk.Center - Center).Dot(outward) <= 0) return gap;
+            float face = (float)(Center.Dot(outward) + Math.Abs(x.Dot(outward)) + Math.Abs(y.Dot(outward)));
+            float witness = (float)boxPoint.Dot(outward);
+            if (face + (float)Radius != witness) return gap;
+            float reach = (float)disk.Radius + (float)Radius;
+            float local = (float)disk.Center.Dot(outward) - face;
+            float rounded = gap > 0 ? local - reach : (float)diskPoint.Dot(outward) - witness;
+            if (!float.IsFinite(rounded) || Math.Sign(rounded) != Math.Sign(gap)) return gap;
+            // Limite o erro à precisão local das duas projeções. Coordenadas
+            // mundiais grandes podem eliminar a separação na subtração.
+            float scale = MathF.Max(MathF.Abs(local), reach);
+            return Math.Abs(rounded - gap) <= 2 * (MathF.BitIncrement(scale) - scale) ? rounded : gap;
         }
 
         internal int HalfEdges(Span<V> edges)
@@ -283,6 +306,14 @@ internal static class ColliderGeometry
             // precisão com a soma dos alcances, não gere penetração por arredondamento.
             double span = (a.Center - b.Center).Dot(n);
             if ((float)span == (float)(span - pair.Gap)) pair.Gap = 0;
+            // Só a região interior da face. Nas quinas mantenha a projeção completa.
+            if (pair.Gap != 0 && Math.Abs(ta - tb) + a.Radius + b.Radius < ha + hb)
+            {
+                if (colliderA is CircleCollider2D && colliderB is BoxCollider2D)
+                    pair.Gap = b.DiskGap(a, n, pb, pa, pair.Gap);
+                else if (colliderB is CircleCollider2D && colliderA is BoxCollider2D)
+                    pair.Gap = a.DiskGap(b, n * -1, pa, pb, pair.Gap);
+            }
             if (low < high && colliderA is BoxCollider2D && colliderB is BoxCollider2D)
             {
                 // Faces paralelas admitem vários pares mínimos. Na separação,

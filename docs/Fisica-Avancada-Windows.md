@@ -79,7 +79,9 @@ corpo.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
 corpo.linearVelocity = Vector2.right * 1200;
 ```
 
-Para voltar à detecção por amostragem, use `Discrete` no enum da dimensão correspondente. Cada par produz um único contato por passo de simulação. Se o projétil atravessar o sensor inteiro no mesmo passo, o script recebe `OnTriggerEnter` nesse passo e `OnTriggerExit` no próximo passo em que o par estiver ausente. Em 2D, os nomes terminam em `2D`.
+Para voltar à detecção por amostragem, use `Discrete` no enum da dimensão correspondente. Cada par produz um único contato por passo de simulação. Nas cenas nativas, se o projétil atravessar o sensor inteiro em um passo com detecção contínua, o script recebe `OnTriggerEnter` nesse passo e `OnTriggerExit` no próximo passo em que o par estiver ausente. Em 2D, os nomes terminam em `2D`.
+
+Nas cenas 3D importadas, os sensores entre primitivas usam as posições do começo do passo. Quando a sobreposição começa, o script recebe `OnTriggerEnter` e, se habilitado, `OnTriggerStay` no mesmo passo. Um corpo pode atravessar uma área fina entre duas amostras. Para detectar essa passagem em alta velocidade, use uma varredura ou aumente a espessura da área. O Player exportado conserva essa regra.
 
 ## Criar um personagem com cápsula
 
@@ -278,6 +280,10 @@ Em 3D, se as superfícies escolherem regras diferentes, prevalece a mais abaixo 
 
 Em 3D, separe o **Atrito estático** para ajustar a resistência ao início do deslizamento. O **Atrito dinâmico** atua durante o deslizamento. Sem um coeficiente separado, ambos usam o mesmo valor. Use o mesmo modo de combinação nos dois corpos para comparar materiais sem mudar a regra.
 
+Em um piso plano, uma caixa com rotação travada pode frear mais depressa que uma esfera com os mesmos coeficientes. Uma face larga ou uma aresta longa pode distribuir o atrito em dois apoios. Uma base muito pequena ou uma esfera usa um só. Para comparar, desative o quique e varie a largura da peça, mantendo massa e velocidade inicial.
+
+Para isolar o efeito do arrasto, apoie uma caixa de 1 m de lado em um piso estático horizontal, com gravidade de −10 m/s² em Y. Trave a rotação, ajuste o atrito estático para 0,6 e o dinâmico para 0,2 em ambos e use velocidade inicial de 3 m/s em X. Com arrasto 2, sem quique nem corte de velocidade, o primeiro passo de 1/60 s termina perto de 2,836 m/s e desloca a caixa cerca de 4,73 cm. O núcleo considera a velocidade anterior ao arrasto para distinguir apoio e impacto. Colisões simultâneas, quinas e peças livres para girar podem produzir outra resposta.
+
 ## Reutilizar os resultados de uma consulta 3D
 
 Os métodos `RaycastNonAlloc`, `SphereCastNonAlloc`, `BoxCastNonAlloc`, `CapsuleCastNonAlloc`, `OverlapSphereNonAlloc`, `OverlapBoxNonAlloc` e `OverlapCapsuleNonAlloc` escrevem no array fornecido e devolvem quantas posições preencheram. Guarde o array em um campo para usá-lo nos próximos passos.
@@ -337,7 +343,9 @@ for (int i = 0; i < total; ++i)
 
 `AddExplosionForce` aplica a força a um corpo de cada vez. O alcance é medido até a caixa que envolve o colisor. Em um raio positivo, a intensidade cai linearmente até zero. Raio zero preserva a intensidade. O quarto argumento desloca a origem aparente para baixo ao calcular a direção. No centro exato do volume, sem deslocamento, a direção é para cima. O modo de força determina como a massa e o passo de tempo entram no cálculo.
 
-`Rigidbody.Move` combina posição e rotação. `Rigidbody2D` oferece `SetRotation`, `MoveRotation` e `MovePositionAndRotation` com ângulo em graus ou quaternion. Na Somnium a nova pose é aplicada imediatamente. Use a interpolação para suavizar o desenho nos quadros entre passos físicos.
+`Rigidbody.Move` combina posição e rotação. `Rigidbody2D` oferece `SetRotation`, `MoveRotation` e `MovePositionAndRotation` com ângulo em graus ou quaternion. Em cenas 2D importadas ou com [limite de translação](Forcas-Acumuladas.md#limitar-a-distância-por-passo), `MovePosition` e `MovePositionAndRotation` reservam um destino para o próximo passo. Até a simulação, a leitura da posição continua mostrando a pose anterior. A última solicitação de posição prevalece. Ao final do passo, o corpo recupera a velocidade que tinha antes de tentar o movimento. Para teletransportar, atribua `position` diretamente. Cenas 2D nativas antigas sem limite mantêm o movimento imediato.
+
+Em avanço perpendicular a uma face plana imóvel, o círculo pode parar no contato antes do destino. A correção específica para a face pressupõe um par isolado, sem giro ou contato de quina. Use a detecção contínua para objetos rápidos em geometrias mais complexas. A interpolação suaviza o desenho entre passos físicos.
 
 Em 2D, `GetPoint` e `GetVector` convertem do mundo para o referencial do corpo. `GetRelativePoint` e `GetRelativeVector` fazem o caminho inverso. Só os pontos incluem a translação. A escala visual não altera o comprimento dos vetores.
 

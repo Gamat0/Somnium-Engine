@@ -6,8 +6,16 @@ import type { Entity, Project } from '../engine/model'
 import type { World } from '../engine/world'
 
 export function testBodyAngular(world: (p: Project) => World) {
-  function run(mode: '2D' | '3D', code: string, props: Partial<Entity> = {}, unity = true, steps = 1) {
+  function run(
+    mode: '2D' | '3D',
+    code: string,
+    props: Partial<Entity> = {},
+    unity = true,
+    steps = 1,
+    movement: 'default' | 'legacy' = 'default',
+  ) {
     const p = project('Rotação ' + mode, mode)
+    if (movement === 'legacy') delete p.scenes[0].maxTranslationSpeed2D
     p.scenes[0].gravity = 0
     p.scenes[0].entities.push(
       entity('Rotor', {
@@ -412,6 +420,9 @@ public class Giro : ${unity ? 'MonoBehaviour' : 'SomniumBehaviour'} {
         Game.Win();
     }`,
       { position: vec(0, 0, 42), scale: vec(2, 3, 4) },
+      true,
+      1,
+      'legacy', // A alavanca é consultada antes do passo em uma cena nativa antiga.
     )
   })
 
@@ -497,6 +508,27 @@ public class Giro : ${unity ? 'MonoBehaviour' : 'SomniumBehaviour'} {
         scale: vec(2, 3, 4),
         collider: part('collider', { type: 'dynamic', offset: vec(1, 0, 0) }),
       },
+    )
+  })
+
+  test('Unity C# · velocidade angular 2D em graus preserva a conversão de precisão simples', () => {
+    run(
+      '2D',
+      `
+    void RoundTrip(float input, float expected) {
+        rb.angularVelocity = input;
+        Check(rb.angularVelocity == expected, "velocidade " + input);
+    }
+    void Start() {
+        RoundTrip(0, 0);
+        RoundTrip(Mathf.PI, Mathf.PI);
+        RoundTrip(30, 30.000002f);
+        RoundTrip(-30, -30.000002f);
+        RoundTrip(480, 480.00003f);
+        RoundTrip(-480, -480.00003f);
+        RoundTrip(720, 720);
+        Game.Win();
+    }`,
     )
   })
 }

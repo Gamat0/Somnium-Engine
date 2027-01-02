@@ -64,10 +64,16 @@ Use `Rigidbody.SetDensity` para atualizar a massa a partir do volume físico atu
 
 ## Ajustar o mundo durante a partida
 
-- `Physics.gravity = new Vector3(2, -4, 6)` altera a aceleração em 3D. Para 2D, use por exemplo `Physics2D.gravity = new Vector2(1, -4)`. A configuração inicial usa a gravidade Y da cena. Cada corpo mantém seu fator de gravidade e suas travas. Alterações em `FixedUpdate` valem no próprio passo.
+- `Physics.gravity = new Vector3(2, -4, 6)` altera a aceleração em 3D. Para 2D, use por exemplo `Physics2D.gravity = new Vector2(1, -4)`. A configuração inicial usa o vetor gravado na cena. Se faltarem X ou Z, cada eixo ausente vale zero. A física 2D usa apenas X e Y. Cada corpo mantém seu fator de gravidade e suas travas. Alterações em `FixedUpdate` valem no próprio passo.
 - `Physics.bounceThreshold` e `Physics2D.bounceThreshold` suprimem a restituição quando a velocidade normal de aproximação fica abaixo do limiar em m/s. `Physics2D.velocityThreshold` é um nome alternativo. Zero mantém o comportamento anterior. O impacto no valor exato do limiar preserva o quique.
-- `Sleep()` zera os movimentos e as forças pendentes de um corpo dinâmico e suspende a gravidade. A massa continua participando das colisões. Movimento, impulso, força ou `WakeUp()` podem despertá-lo. `IsSleeping()` informa o estado e `Rigidbody2D.IsAwake()` consulta a atividade em 2D. Em 2D, `AddForce(Vector2.zero)` desperta o corpo. Em 3D, `AddForce(Vector3.zero)` mantém o repouso. A Somnium implementa o repouso explícito. Não há formação automática de grupos de corpos adormecidos.
+- `Sleep()` zera os movimentos e as forças pendentes de um corpo dinâmico e suspende a gravidade. A massa continua participando das colisões. Movimento, impulso, força ou `WakeUp()` podem despertá-lo. `IsSleeping()` informa o estado e `Rigidbody2D.IsAwake()` consulta a atividade em 2D. Em 2D, `AddForce(Vector2.zero)` desperta o corpo. Em 3D, `AddForce(Vector3.zero)` mantém o repouso. A 60 Hz, um corpo dinâmico isolado, sem movimento nem aceleração, pode indicar repouso automático depois de 25 passos em 3D ou 30 em 2D. Isso não suspende o cálculo de forças. O reconhecimento automático ainda não cobre pilhas ou corpos que deslizam devagar.
 - Cada partida mantém suas próprias configurações. Recarregar a cena por substituição restaura os padrões. Para limitar a velocidade de um corpo ou conferir a força que ainda será aplicada, veja [Forças acumuladas](Forcas-Acumuladas.md).
+
+## Mudar a direção da queda
+
+No Windows, abra **Física e navegação**. Na Web, retire a seleção de objetos e abra **Física da cena** no Inspetor. As cenas em branco começam com Y igual a −9,81 m/s². Os exemplos e projetos antigos preservam os próprios valores. Para conferir os eixos, use um corpo dinâmico sem arrasto, com fator de gravidade 1, longe de outras superfícies. Comece em repouso e ajuste X para 2. Após um segundo a velocidade horizontal será de aproximadamente 2 m/s.
+
+Em uma caixa 3D com a rotação travada, uma face paralela sobre outra caixa imóvel pode distribuir a força de atrito estático pelo apoio. A caixa começa a deslizar quando a carga tangencial excede a aderência disponível. A aproximação com folga, o movimento tangencial inicial e a rotação livre podem produzir resultados diferentes.
 
 ## Conferir um script importado
 

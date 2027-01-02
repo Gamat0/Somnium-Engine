@@ -118,17 +118,16 @@ public sealed partial class Rigidbody2D : Rigidbody
     public float linearVelocityY { get => velocity.y; set => velocity = new(velocity.x, value); }
     public new Vector2 position
     {
-        get => (Vector2)base.position;
-        set => base.position = new Vector3(value.x, value.y, base.position.z);
+        get => (Vector2)Host.Vector(gameObject.Send("position", "body2D"));
+        set => gameObject.Send("setPosition", "body2D", value.x, value.y, transform.position.z);
     }
     public new float rotation
     {
-        get => transform.eulerAngles.z;
+        get => Host.Vector(gameObject.Send("rotation", "body2D")).z;
         set
         {
             var r = transform.eulerAngles;
-            r.z = value;
-            transform.eulerAngles = r;
+            gameObject.Send("setRotation", "body2D", r.x, r.y, value);
         }
     }
     public float gravityScale { get => ReadBody("gravity"); set => WriteBody("gravity", value); }

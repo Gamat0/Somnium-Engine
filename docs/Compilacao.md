@@ -75,9 +75,9 @@ npm.cmd run test:native -- -Warp -EditorOnly
 node tests/windows-runtime.mjs
 ```
 
-Abra `dist/Windows-0.18.0/Somnium.Hub.exe` e selecione um projeto. Confira se `Somnium.Editor.exe` abre em outra janela e se fechar o Hub mantém o projeto disponível. No editor, use **Arquivo → Abrir Hub** para exibir a biblioteca novamente. `Somnium.exe` continua disponível para iniciar o Hub e usar os atalhos de projeto. F1 no editor abre o [guia nativo](Windows.md).
+Abra `dist/Windows-0.19.0/Somnium.Hub.exe` e selecione um projeto. Confira se `Somnium.Editor.exe` abre em outra janela e se fechar o Hub mantém o projeto disponível. No editor, use **Arquivo → Abrir Hub** para exibir a biblioteca novamente. `Somnium.exe` continua disponível para iniciar o Hub e usar os atalhos de projeto. F1 no editor abre o [guia nativo](Windows.md).
 
-O comando `npm.cmd run test:hub` cria um perfil temporário, testa janelas independentes, abre um estudo pelo assistente e confere se as duas formas de armazenamento voltam intactas da lixeira. Para escolher o pacote e a saída, use `npm.cmd run test:hub -- "dist/Windows-0.18.0" "reports/Hub-local"` com um diretório de resultados novo.
+O comando `npm.cmd run test:hub` cria um perfil temporário, testa janelas independentes, abre um estudo pelo assistente e confere se as duas formas de armazenamento voltam intactas da lixeira. Para escolher o pacote e a saída, use `npm.cmd run test:hub -- "dist/Windows-0.19.0" "reports/Hub-local"` com um diretório de resultados novo.
 
 O build gera as capas a partir das cenas desenhadas pelo Direct3D 12. A opção -SkipCovers permite depurar o build sem gerar as imagens. Refazer o build normal é necessário para distribuir o pacote.
 
@@ -90,7 +90,7 @@ O teste completo produz um relatório local index.html com imagens do início, d
 Após o build nativo, execute `npm.cmd run test:studies -- reports/Estudo` para repetir as provas visuais do editor e dos Players em rede e nos dois laboratórios. O programa cria pastas com o prefixo escolhido. Para conferir outra vez os resultados já gravados, acrescente `--check`. O teste `node tests/windows-multiplayer.mjs` verifica a API e o protocolo em separado. Para repetir partidas entre processos Windows e comparar os quadros, consulte as [instruções de multiplayer](Multiplayer-Windows.md). O modo `--lab-checks` testa os dois laboratórios e gera capturas com Direct3D 12. Escolha uma pasta que ainda não exista.
 
 ```powershell
-$exe = Resolve-Path 'dist/Windows-0.18.0/Somnium.exe'
+$exe = Resolve-Path 'dist/Windows-0.19.0/Somnium.exe'
 Start-Process -FilePath $exe -WindowStyle Hidden -Wait -ArgumentList ('--test "' + $PWD + '/build/laboratorios" --lab-checks')
 ```
 
@@ -185,13 +185,13 @@ npm.cmd run somnium -- web Salto.somnium Salto.html
 npm.cmd run somnium -- windows Salto.somnium SaltoWindows
 ```
 
-O comando windows usa o manifesto dist/Windows-0.18.0/Files.json gerado pela etapa native e grava os scripts compilados em Jogo.json. No Hub do Windows, use **Ctrl + O** para editar o arquivo .somnium criado pela CLI. Para trabalhar diretamente em JSON, use um editor de texto com UTF-8 e verifique o arquivo antes de abrir.
+O comando windows usa o manifesto dist/Windows-0.19.0/Files.json gerado pela etapa native e grava os scripts compilados em Jogo.json. No Hub do Windows, use **Ctrl + O** para editar o arquivo .somnium criado pela CLI. Para trabalhar diretamente em JSON, use um editor de texto com UTF-8 e verifique o arquivo antes de abrir.
 
 ## Testar e empacotar
 
 Depois de compilar os núcleos WebAssembly e x64, use `npm.cmd test` e `npm.cmd run test:x64` para verificar a física. Consulte [Contatos e gravidade](Contatos-e-Gravidade.md) para interpretar os pontos de contato, os impulsos e a resposta de giro.
 
-Para verificar o relógio do editor Windows separadamente, use `dist\Windows-0.18.0\Somnium.exe --test "CAMINHO_ABSOLUTO_NOVO" --physics-timing`. A pasta de teste recebe `physics-timing.json` com os passos, o deslocamento e as entradas observadas a 30, 60 e 144 Hz.
+Para verificar o relógio do editor Windows separadamente, use `dist\Windows-0.19.0\Somnium.exe --test "CAMINHO_ABSOLUTO_NOVO" --physics-timing`. A pasta de teste recebe `physics-timing.json` com os passos, o deslocamento e as entradas observadas a 30, 60 e 144 Hz.
 
 ```powershell
 npm.cmd run verify
@@ -205,7 +205,7 @@ Para repetir apenas as verificações nativas dos painéis, execute o trecho aba
 
 ```powershell
 $saida = Join-Path $pwd ("reports/paneis-" + (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
-$editor = Resolve-Path "dist/Windows-0.18.0/Somnium.exe"
+$editor = Resolve-Path "dist/Windows-0.19.0/Somnium.exe"
 $processo = Start-Process -FilePath $editor -WindowStyle Hidden -Wait -PassThru -ArgumentList ('--test "' + $saida + '" --workspace-checks')
 if ($processo.ExitCode) { throw (Get-Content -LiteralPath "$saida/error.txt" -Raw) }
 Get-Content -LiteralPath "$saida/workspace.json" -Raw -Encoding UTF8

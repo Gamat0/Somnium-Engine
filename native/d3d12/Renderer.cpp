@@ -917,7 +917,7 @@ SG_API int sg_volume_grade(void *context,const SGVolumeGrade *settings) {
 SG_API int sg_volume_optics(void *context,const SGVolumeOptics *settings) {
     SGVolumeWheels wheels{};
     if(settings) wheels.optics=*settings;
-    wheels.optics.grainSettings[1]=0; // reservado na ABI anterior
+    wheels.optics.grainSettings[1]=wheels.optics.grainSettings[2]=0; // reservados na ABI anterior
     return sg_volume_wheels(context,&wheels);
 }
 SG_API int sg_volume_wheels(void *context,const SGVolumeWheels *settings) {

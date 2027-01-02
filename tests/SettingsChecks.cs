@@ -5,6 +5,57 @@ namespace Somnium.Windows;
 
 internal static class SettingsChecks
 {
+    static void CheckScenePhysics(JsonObject source, NativeSession session)
+    {
+        var scene = source.Objects("scenes").First();
+        bool flat = scene.S("mode") == "2D";
+        scene["gravityX"] = -4;
+        if (!flat) scene["gravityZ"] = 2.25;
+        else scene[PhysicsScene.Speed] = (double)float.MaxValue;
+        var original = source.ToJsonString();
+        using var panel = new SettingsDialog(source, scene.S("id"));
+        Prepare(panel);
+        panel.SelectCategory("physics");
+        panel.ClientSize = new Size(918, 556);
+        Draw(panel, flat ? "settings-physics-2d" : "settings-physics-3d");
+        Check(!panel.Model.Changed && Child<NumericUpDown>(panel, "gravityX").Value == -4 &&
+            Child<NumericUpDown>(panel, "gravity").Value == -9.81m, "O painel lê a gravidade sem modificar a cena.");
+        Check((panel.Controls.Find("gravityZ", true).Length == 0) == flat, "Eixo Z somente na cena 3D.");
+        var draft = panel.Model.Scene;
+        if (flat)
+        {
+            var limit = Child<CheckBox>(panel, "limitTranslation");
+            var speed = Child<TextBox>(panel, PhysicsScene.Speed);
+            Check(limit.Checked && draft.N(PhysicsScene.Speed) == (double)float.MaxValue,
+                "Limite importado maior que o intervalo decimal.");
+            speed.Text = "0";
+            Check(draft.N(PhysicsScene.Speed) == (double)float.MaxValue, "Zero não representa ausência do limite.");
+            speed.Text = "1,25e1";
+            limit.Checked = false;
+            Check(!draft.ContainsKey(PhysicsScene.Speed) && !speed.Enabled, "Remover o limite da cena 2D.");
+            panel.SelectCategory("general");
+            panel.SelectCategory("physics");
+            Child<CheckBox>(panel, "limitTranslation").Checked = true;
+            Check(draft.N(PhysicsScene.Speed) == 12.5 && Tips.GetToolTip(Child<TextBox>(panel, PhysicsScene.Speed))!
+                .Contains("750 m/s"), "Limite por passo e equivalência a 60 Hz após trocar de painel.");
+        }
+        else Check(panel.Controls.Find("limitTranslation", true).Length == 0, "Sem limite de translação 2D na cena 3D.");
+        void Preset(string caption) => panel.Controls.OfType<Panel>().SelectMany(p => p.Controls.OfType<Button>())
+            .Single(b => b.Text == caption).PerformClick();
+        Preset("Sem gravidade");
+        Check(draft.N("gravityX") == 0 && draft.N("gravity") == 0 && draft.N("gravityZ") == 0,
+            "Desativar a gravidade zera todos os eixos.");
+        Preset("Terra (−9,81)");
+        Child<NumericUpDown>(panel, "gravityX").Value = -3.25m;
+        if (!flat) Child<NumericUpDown>(panel, "gravityZ").Value = 1.5m;
+        var approved = panel.Model.Validate(session).GetAwaiter().GetResult().Objects("scenes").First();
+        Check(approved.N("gravityX") == -3.25 && approved.N("gravity") == -9.81 &&
+            (flat ? approved.N(PhysicsScene.Speed) == 12.5 && !approved.ContainsKey("gravityZ") : approved.N("gravityZ") == 1.5),
+            "Os parâmetros da cena sobrevivem à validação.");
+        Check(source.ToJsonString() == original, "A janela de configurações só modifica a cópia.");
+        Console.WriteLine($"OK configurações de física {scene.S("mode")}, atalhos e persistência");
+    }
+
     [STAThread]
     public static void Main(string[] args)
     {
@@ -12,6 +63,8 @@ internal static class SettingsChecks
         WindowsFormsSynchronizationContext.AutoInstall = false;
         using var session = new NativeSession { Muted = true };
         JsonObject ReadProject(string key) => Read(Path.Combine(args[0], "build/d3d12/Library", key + ".somnium"));
+        CheckScenePhysics(ReadProject("flat"), session);
+        CheckScenePhysics(ReadProject("space"), session);
         var old = ReadProject("space");
         var axes = new SettingsModel(old, old.S("start"));
         Check(!axes.Changed && axes.Axes.Count == 0 && !axes.Draft.ContainsKey("inputAxes"), "Eixos antigos sem migração.");

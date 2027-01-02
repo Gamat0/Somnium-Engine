@@ -1,11 +1,76 @@
 // SPDX-License-Identifier: MIT
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { entity, part, project, validate } from '../engine/model'
+import { entity, part, project, validate, vec } from '../engine/model'
+import { Kernel } from '../engine/kernel'
+import { Forces } from '../engine/force'
 import type { Project } from '../engine/model'
 import type { World } from '../engine/world'
 
 export function testBodyForce(world: (p: Project) => World) {
+  test('Movimento 3D · forças e gravidade antecedem o arrasto e o limite vetorial', (t) => {
+    const core = new Kernel()
+    t.after(() => core.dispose())
+    const forces = new Forces()
+    const dt = 1 / 40
+    core.gravityX = 10
+    core.gravityZ = 5
+    for (const tiny of [false, true]) {
+      for (const limit of [0, -0, 3, 4, undefined]) {
+        const e = entity('Teste', {
+          collider: part('collider', {
+            type: 'dynamic',
+            velocity: vec(2.75, 3.5, -0.125),
+            gravity: 1,
+            drag: 10,
+            maxLinearVelocity: limit,
+            size: tiny ? vec(0.02, 0.02, 0.02) : vec(1, 1, 1),
+          }),
+        })
+        forces.add(e, '3D', '2', vec(0, 1), false)
+        forces.flush([e], '3D', dt)
+        core.step([e], 3, dt, -20, new Set(), new Set())
+        // (3, 4, 0) após o incremento. O arrasto reduz a norma de 5 para 3,75.
+        const speed = Math.min(3.75, limit ?? Infinity)
+        const expected = vec(0.6 * speed, 0.8 * speed, 0)
+        for (let i = 0; i < 3; i++) {
+          assert.ok(Math.abs(e.collider!.velocity[i] - expected[i]) < 1e-5)
+          assert.ok(Math.abs(e.position[i] - expected[i] * dt) < 1e-6)
+        }
+      }
+    }
+  })
+
+  test('Movimento 3D · o contato usa a velocidade amortecida e preserva o rebote', (t) => {
+    const core = new Kernel()
+    t.after(() => core.dispose())
+    const floor = entity('Piso', {
+      position: vec(0, -0.5),
+      collider: part('collider', { type: 'static', size: vec(8, 1, 8) }),
+    })
+    for (const continuous of [false, true]) {
+      for (const gap of [0.09, 0.11]) {
+        const box = entity('Caixa', {
+          position: vec(0, 0.5 + gap),
+          collider: part('collider', {
+            type: 'dynamic',
+            velocity: vec(0, -3),
+            gravity: 1,
+            drag: 5,
+            bounce: 1,
+            continuous,
+          }),
+        })
+        const pairs = new Set<string>()
+        core.step([box, floor], 3, 0.04, -10, new Set(), pairs)
+        // A queda livre alcança 0,1088 m neste passo.
+        const touches = gap < 0.1088
+        assert.equal(pairs.size, Number(touches))
+        assert.ok(Math.abs(box.collider!.velocity[1] - (touches ? 2.72 : -2.72)) < 1e-5)
+      }
+    }
+  })
+
   function run(mode: '2D' | '3D', code: string, unity = true) {
     const p = project('Forças ' + mode, mode)
     p.scenes[0].gravity = 0

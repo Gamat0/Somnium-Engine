@@ -53,6 +53,34 @@ internal sealed partial class HubWindow
         var info = new ProcessStartInfo("explorer.exe") { UseShellExecute = false, Arguments = "/select,\"" + project.Location + "\"" };
         using var process = Process.Start(info);
     }
+    internal void OpenRecent(HubProject project)
+    {
+        if (!project.Unavailable || WindowInstance.IsOpen(ProjectRequest.Key(project.Path)))
+        {
+            OpenFile(project.Path);
+            return;
+        }
+        if (project.Access == ProjectAccess.Unreadable || File.Exists(project.Path))
+        {
+            LibraryPanel.LoadRecents();
+            if (!LibraryPanel.Available(project.Path))
+                throw new IOException("Confira o acesso ao projeto e à cena inicial. Atualize com F5 após corrigir o problema.\n" + project.Path);
+            OpenFile(project.Path);
+            return;
+        }
+        using var dialog = new OpenFileDialog
+        {
+            Title = "Localizar projeto • " + project.Name, RestoreDirectory = true,
+            Filter = project.IsFolder ? "Projeto em pasta|Projeto.somnium.json" : "Projeto portátil|*.somnium",
+            InitialDirectory = ProjectFolder, FileName = Path.GetFileName(project.Path)
+        };
+        if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        string path = dialog.FileName;
+        bool tagsMerged = RecentProjects.Relink(Documents, Preferences, project, path);
+        LibraryPanel.Projects();
+        LibraryPanel.Notify(tagsMerged ? "Local do projeto atualizado." : "Local atualizado. Mantidas as etiquetas do destino.",
+            () => OpenFile(path), "Abrir");
+    }
     internal void Register(string path)
     {
         HubProjects.CheckSource(path);
@@ -60,9 +88,9 @@ internal sealed partial class HubWindow
         HubProjects.RequireOutsideTrash(path);
         if (!Studio.IsProjectPath(path)) throw new IOException("Selecione um arquivo .somnium ou a pasta que contém " + ProjectTree.Entry + ".");
         var project = HubProjects.ReadProject(path);
-        RecentProjects.Remember(Documents, path, project);
+        bool registered = RecentProjects.Remember(Documents, path, project);
         LibraryPanel.Projects();
-        if (!RecentProjects.List(Documents, ProjectFolder).Any(p => p.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
+        if (!registered || !LibraryPanel.Available(path))
             throw new IOException("Não foi possível registrar o projeto no perfil do Hub.");
     }
     internal void AddProject(bool folder)
@@ -90,7 +118,11 @@ internal sealed partial class HubWindow
     {
         RecentProjects.Hide(Documents, project.Path);
         LibraryPanel.LoadRecents();
-        LibraryPanel.Notify("Removido da lista. Os arquivos foram mantidos.", () => Register(project.Path));
+        LibraryPanel.Notify("Removido da lista. Os arquivos foram mantidos.", () =>
+        {
+            RecentProjects.Hide(Documents, project.Path, false);
+            LibraryPanel.LoadRecents();
+        });
     }
     internal void DeleteProject(HubProject project)
     {

@@ -1,5 +1,50 @@
 // SPDX-License-Identifier: MIT
 import { ShaderChunk } from 'three'
+import scene from '../shaders/d3d12/Scene.hlsl'
+
+// Os trechos são comuns a HLSL e GLSL. O sinal de decay só escolhe o cone.
+const cone = /SOMNIUM_SPOT_CONE_BEGIN([\s\S]+?)\/\/ SOMNIUM_SPOT_CONE_END/.exec(scene)?.[1]
+const range = /SOMNIUM_LOCAL_RANGE_BEGIN([\s\S]+?)\/\/ SOMNIUM_LOCAL_RANGE_END/.exec(scene)?.[1]
+const lobe = /SOMNIUM_UNIVERSAL_LOBE_BEGIN([\s\S]+?)\/\/ SOMNIUM_UNIVERSAL_LOBE_END/.exec(scene)?.[1]
+const angular = /getSpotAttenuation\(\s*spotLight\.coneCos,\s*spotLight\.penumbraCos,\s*angleCos\s*\)/
+const radial = /getDistanceAttenuation\(\s*lightDistance,\s*(pointLight|spotLight)\.distance,\s*\1\.decay\s*\)/g
+const pars = ShaderChunk.lights_pars_begin
+if (!cone || !range || !angular.test(pars) || pars.match(radial)?.length !== 2)
+  throw Error('Trecho de iluminação local incompatível com o shader de superfície.')
+// O perfil vem da câmera a cada desenho. Preserve a resposta padrão nos outros perfis.
+const physical = ShaderChunk.lights_physical_pars_fragment
+const incidence = /vec3\s+irradiance\s*=\s*dotNL\s*\*\s*directLight\.color\s*;/g
+if (!lobe || physical.match(incidence)?.length !== 1)
+  throw Error('Trecho de iluminação direta incompatível com o shader de superfície.')
+const surfaceLight = lobe + physical.replace(
+  incidence,
+  /* glsl */ `$&
+    if (sgLightProfile == 1.0) {
+      vec3 sum = directLight.direction + geometryViewDir;
+      vec3 halfDir = sum * inversesqrt(max(dot(sum, sum), 1e-12));
+      float width = material.roughness * material.roughness;
+      float intensity = somUniversalLobe(width * width,
+        clamp(dot(geometryNormal, halfDir), 0.0, 1.0),
+        clamp(dot(directLight.direction, halfDir), 0.0, 1.0));
+      reflectedLight.directDiffuse += irradiance * material.diffuseColor * 0.96;
+      reflectedLight.directSpecular += irradiance * material.specularColor * intensity;
+      return;
+    }`,
+)
+const lightParams =
+  'uniform float sgLightProfile;\n' + cone + range +
+  pars
+    // Para fontes antigas use a expressão original do Three, inclusive em cones estreitos.
+    .replace(
+      angular,
+      'spotLight.decay < 0.0 ? somSpotCone(spotLight.coneCos, -spotLight.penumbraCos, angleCos) : $&',
+    )
+    .replace(
+      radial,
+      '(sgLightProfile == 0.0 ? getDistanceAttenuation(lightDistance, $1.distance, abs($1.decay))' +
+        ' : somLocalEnergy(dot(lVector,lVector), $1.distance, sgLightProfile, 1.0, $1.decay))',
+    )
+    .replace(/normalize\(\s*lVector\s*\)/g, '(all(equal(lVector,vec3(0.0))) ? vec3(0.0) : $&)')
 
 // Em cada texel a profundidade de comparação pertence ao plano geométrico
 // do receptor. Um deslocamento constante nas normais separaria o contato do piso.
@@ -131,8 +176,7 @@ const filter = /* glsl */ `
 #endif
 `
 
-// Mantenha a integração BRDF do Three. Só a comparação de profundidade das
-// fontes locais muda e todos os samplers continuam com índices constantes.
+// Mantenha os samplers com índices constantes.
 const lighting = ShaderChunk.lights_fragment_begin
   .replace('getShadow( directionalShadowMap', 'somSun( directionalShadowMap')
   .replace(
@@ -147,6 +191,8 @@ const lighting = ShaderChunk.lights_fragment_begin
 export function localShadowFilter(fragment: string) {
   if (!fragment.includes('#include <lights_fragment_begin>')) return fragment
   return fragment
+    .replace('#include <lights_pars_begin>', lightParams)
+    .replace('#include <lights_physical_pars_fragment>', () => surfaceLight)
     .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n' + filter)
     .replace('#include <lights_fragment_begin>', lighting)
 }

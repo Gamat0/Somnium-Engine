@@ -8,6 +8,8 @@ import type { World } from '../engine/world'
 export function testBodyMotion(world: (p: Project) => World) {
   function run(mode: '2D' | '3D', body: Entity, code: string, unity = true) {
     const p = project('Movimento ' + mode, mode)
+    // O ensaio de coordenadas locais usa o posicionamento imediato das cenas nativas antigas.
+    if (mode === '2D') delete p.scenes[0].maxTranslationSpeed2D
     body.components = [{ id: 'body', script: 'probe', enabled: true, values: {} }]
     p.scenes[0].gravity = 0
     p.scenes[0].entities.push(body)

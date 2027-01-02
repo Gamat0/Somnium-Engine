@@ -148,6 +148,7 @@ internal sealed partial class Studio
         Check(Sample("Sólido").Right.R > 230, "Preservar a frente da malha com escala espelhada.");
         Console.WriteLine("Mapas, alfa e neblina confirmados por pixel em " + gpu.Adapter);
         LocalVolumes(root);
+        ImportedSpotCurves(root);
         ShaderGraphs(root);
     }
 
@@ -996,6 +997,47 @@ internal sealed partial class Studio
         ImportedScreens(imported.Valid);
     }
 
+    static void ImportedSpotCurves(string root)
+    {
+        string file = Path.Combine("fixtures", "Cones.unity");
+        string Source(int id, string name, int kind, string inner) => $$"""
+            --- !u!1 &{{id}}
+            GameObject:
+              m_Name: {{name}}
+            --- !u!4 &{{id + 1}}
+            Transform:
+              m_GameObject: {fileID: {{id}}}
+            --- !u!108 &{{id + 2}}
+            Light:
+              m_GameObject: {fileID: {{id}}}
+              m_Type: {{kind}}
+              m_SpotAngle: 64
+              {{inner}}
+            """ + "\n";
+        File.WriteAllText(file, Source(10, "Sala", 0, "m_InnerSpotAngle: 16") +
+            Source(20, "Eixo", 0, "m_InnerSpotAngle: 0") + Source(30, "Antiga", 0, "") +
+            Source(40, "Ponto", 2, "m_InnerSpotAngle: 16") + Source(50, "Fechada", 0, "m_InnerSpotAngle: 80") +
+            Source(60, "Curta", 0, "m_ShapeRadius: 0.012") + Source(70, "Longa", 2, "m_ShapeRadius: 0.125") +
+            Source(80, "Zero", 0, "m_ShapeRadius: 0") + Source(90, "Sol", 1, "m_ShapeRadius: 0.037") +
+            Source(100, "Inválida", 2, "m_ShapeRadius: -1") + Source(110, "Área", 3, "m_ShapeRadius: 2") +
+            Source(120, "Infinita", 2, "m_ShapeRadius: .inf") + Source(130, "Sombra", 2, "m_ShadowRadius: 0.5") +
+            Source(140, "Ampla", 2, "m_ShapeRadius: 1001"));
+        var (_, valid) = Task.Run(() => ConvertPackage(root, [file])).GetAwaiter().GetResult();
+        var world = JsonNode.Parse(valid.ToJsonString())!.AsObject().Objects("scenes").Last();
+        JsonNode Lamp(string name) => world.Objects("entities").Single(e => e.S("name") == name)["light"]!;
+        Check(Lamp("Sala").B("quadraticSpot") && Near(Lamp("Sala").N("penumbra"), .75) &&
+            Lamp("Eixo").B("quadraticSpot") && Near(Lamp("Eixo").N("penumbra"), 1) &&
+            Near(Lamp("Fechada").N("penumbra"), 0), "Curva e ângulos do holofote após reimportação.");
+        Check(Lamp("Antiga")["quadraticSpot"] == null && Near(Lamp("Antiga").N("penumbra"), .2) &&
+            Lamp("Ponto")["quadraticSpot"] == null, "Preservar luzes pontuais e o cone sem ângulo interno.");
+        Check(Near(Lamp("Curta").N("sourceRadius"), .012) && Near(Lamp("Longa").N("sourceRadius"), .125) &&
+            Lamp("Zero")["sourceRadius"] != null && Lamp("Zero").N("sourceRadius") == 0,
+            "Raio explícito em metros na luz pontual e no holofote, inclusive zero.");
+        foreach (string name in new[] { "Sol", "Ponto", "Antiga", "Inválida", "Área", "Infinita", "Sombra", "Ampla" })
+            Check(Lamp(name)["sourceRadius"] == null, "Preservar raio implícito em " + name);
+        Console.WriteLine("Curvas Spot e raio da fonte na importação, reabertura e reimportação OK.");
+    }
+
     static void LocalVolumes(string root)
     {
         string scene = Path.Combine("fixtures", "Volumes.unity");
@@ -1048,9 +1090,49 @@ internal sealed partial class Studio
         Check(Near(ColorVolume.Blend(world, new(3, 0, -11)).Grade.X, .75) &&
             Near(ColorVolume.Blend(world, new(5, 0, -8)).Grade.X, .5625) &&
             ColorVolume.Blend(world, new(7, 0, -8)) == default, "Caixa girada, peso e distância quadrática.");
+        Check(local["additionalShapes"] == null, "O volume simples conserva o formato original.");
+        string rooms = Path.Combine("fixtures", "Salas.unity");
+        File.WriteAllText(rooms, File.ReadAllText(scene) + "\n" + """
+            --- !u!135 &14
+            SphereCollider:
+              m_GameObject: {fileID: 10}
+              m_Center: {x: 0, y: 8, z: 0}
+              m_Radius: 1
+            --- !u!135 &15
+            SphereCollider:
+              m_GameObject: {fileID: 10}
+              m_Center: {x: 0, y: -8, z: 0}
+              m_Enabled: 0
+              m_Radius: 2
+            --- !u!65 &16
+            BoxCollider:
+              m_GameObject: {fileID: 10}
+              m_Center: {x: 0, y: 16, z: 0}
+              m_Size: {x: 6, y: 2, z: 1}
+            --- !u!135 &17
+            SphereCollider:
+              m_GameObject: {fileID: 10}
+              m_Center: {x: 0, y: 1, z: 0}
+              m_Radius: 1
+            """);
+        var (_, combined) = Task.Run(() => ConvertPackage(root, [rooms, profile])).GetAwaiter().GetResult();
+        var saved = JsonNode.Parse(combined.ToJsonString())!.AsObject().Objects("scenes").Last();
+        var joined = saved.Objects("volumes").Single();
+        float Sample(float x, float y, float z = -8) => ColorVolume.Blend(saved, new(x, y, z)).Grade.X;
+        Check(joined.A("additionalShapes").Count == 3 && Near(Sample(3, 1), .75) && Near(Sample(3, 8), .75) &&
+            Near(Sample(3, 6), .5625) && Near(Sample(3, 5), 0) && Near(Sample(3, -8), 0) &&
+            Near(Sample(3, 16, -10), .75) && Near(Sample(4.5f, 16), .5625),
+            "Uma camada, formas ativas, menor distância e mistura única na interseção.");
+        var pose = System.Numerics.Matrix4x4.CreateScale(2, 1, 1) * System.Numerics.Matrix4x4.CreateTranslation(12, 0, 0);
+        float Moved(float x, bool active = true) => ColorVolume.Blend(saved, new(x, 8, 0), 65535,
+            _ => new ColorVolume.Owner(pose, active, 0)).Grade.X;
+        Check(Near(Moved(14), .75) && Near(Moved(15), .5625) && Near(Moved(12, false), 0),
+            "O centro e o raio da esfera adicional acompanham o dono.");
+        Console.WriteLine("União de quatro formas, colisor desativado, reabertura e transformação do dono OK.");
         var free = ColorVolume.Neutral("Livre");
         free["local"] = true; free["radius"] = .5; free["falloff"] = 0; free["exposure"] = 2;
         var linked = free.DeepClone().AsObject();
+        free["additionalShapes"] = new JsonArray(new JsonObject { ["center"] = new JsonArray(7, 0, 0), ["radius"] = 1 });
         linked["owner"] = "raiz"; linked["exposure"] = 1;
         var layers = new List<ColorVolume.Layer>();
         ColorVolume.Collect(layers, new JsonObject { ["volumes"] = new JsonArray(free, linked) },
@@ -1058,7 +1140,8 @@ internal sealed partial class Studio
         float Exposure(float x) => ColorVolume.BlendLayers(layers, new(x, 0, 0), 65535,
             id => id == "@extra/raiz" ? new ColorVolume.Owner(System.Numerics.Matrix4x4.CreateTranslation(14, 0, 0), true, 0) : null,
             false).Grade.X;
-        Check(Near(Exposure(10), 2) && Near(Exposure(14), 1) && Near(Exposure(0), 0) && Near(Exposure(24), 0),
+        Check(Near(Exposure(10), 2) && Near(Exposure(14), 1) && Near(Exposure(0), 0) && Near(Exposure(24), 0) &&
+            Near(Exposure(17), 2) && Near(Exposure(7), 0),
             "Volumes aditivos com deslocamento único e identidade de cena na prévia.");
         Console.WriteLine("Volume local com perfil .asset avulso, rotação e máscara de parâmetros confirmados.");
         LensProfiles(root, scene, profile);

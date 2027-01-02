@@ -40,7 +40,13 @@ internal sealed class PhysicsPreview : IDisposable
         }
         var payload = Include(project, "format", "name", "id", "updated", "template", "translations", "input",
             "volume", "shadows", "width", "height", "goal", "author", "version");
-        var world = Include(scene, "id", "name", "mode", "background", "ambient", "power", "fog", "gravity", "camera");
+        var world = Include(scene, "id", "name", "mode", "background", "ambient", "power", "fog", "camera", "deferredMoves2D", "initialTriggers3D");
+        // Como no Player, a prévia conserva o modo do passo sem enviar o histórico de importações.
+        if (project.Objects("unityImports").Any(batch =>
+            batch.A("scenes").Any(id => id?.ToString() == scene.S("id"))))
+            world[scene.S("mode") == "2D" ? "deferredMoves2D" : "initialTriggers3D"] = true;
+        foreach (var key in PhysicsScene.Fields)
+            if (scene[key] is { } value) world[key] = value.DeepClone();
         var entities = new JsonArray();
         foreach (var source in scene.Objects("entities"))
         {

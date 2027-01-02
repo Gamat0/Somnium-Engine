@@ -93,5 +93,6 @@ internal sealed partial class Studio
         mesh["cullFace"] = "back"; Sample(-2, false, "Uma face em GLB originalmente duplo");
         Console.WriteLine($"{assertions - before} verificações de faces por pixel e por seleção");
         SolarShadowChecks.Run(renderer, Check);
+        SpotConeChecks.Run(renderer, Check);
     }
 }

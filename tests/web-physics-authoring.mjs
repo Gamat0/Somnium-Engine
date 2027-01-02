@@ -84,10 +84,14 @@ function render() {
 function edit(fn,group){ h.edit(fn,group);render() }
 export function select(id){h.select(id);render()}
 export function get(){return h.selected.collider}
+export function settings() {
+  const { gravityX, gravity, gravityZ, maxTranslationSpeed2D } = h.scene
+  return [gravityX, gravity, gravityZ, maxTranslationSpeed2D]
+}
 export function back(){h.undo();render()}
 export function forward(){h.redo();render()}
 export function reopen(){
-  const selected=h.selected.id
+  const selected=h.selected?.id ?? ''
   h=new History(validate(JSON.parse(JSON.stringify(h.p))))
   select(selected)
   return problems(h.p)
@@ -198,6 +202,45 @@ try {
   for (const mode of ['2D', '3D']) {
     const flat = mode === '2D'
     await call('begin', mode, sampleGlb())
+    await call('select', '')
+    const control = (label) => pg.getByLabel(label, { exact: true })
+    await control('Gravidade X').waitFor()
+    assert.equal(await control('Gravidade Z').count(), flat ? 0 : 1)
+    assert.equal(await control('Limitar translação').count(), flat ? 1 : 0)
+    for (const [axis, n] of [['X', 1.125], ['Y', -9.81], ...(!flat ? [['Z', -2.5]] : [])]) {
+      const item = control('Gravidade ' + axis)
+      await item.fill(String(n))
+      await item.blur()
+      await call('back')
+      assert.notEqual((await call('settings'))['XYZ'.indexOf(axis)], n)
+      await call('forward')
+      assert.equal((await call('settings'))['XYZ'.indexOf(axis)], n)
+    }
+    if (flat) {
+      const speed = control('Máx. por passo (m)')
+      assert.equal(await speed.inputValue(), '100')
+      await speed.fill('17.375')
+      await speed.blur()
+      await control('Limitar translação').uncheck()
+      assert.equal((await call('settings'))[3], undefined)
+      await call('back')
+      assert.equal((await call('settings'))[3], 17.375)
+      await call('forward')
+      await control('Limitar translação').check()
+      assert.equal(await speed.inputValue(), '17.375')
+    }
+    await call('reopen')
+    assert.deepEqual(await call('settings'), [1.125, -9.81, flat ? undefined : -2.5, flat ? 17.375 : undefined])
+    const section = pg.locator('section').filter({ hasText: 'Física da cena' })
+    for (const width of [250, 330]) {
+      await pg.locator('.studio').evaluate((el, w) => (el.style.width = w + 'px'), width)
+      assert.ok(await section.evaluate((el) => el.scrollWidth <= el.clientWidth), 'Física da cena em ' + width)
+    }
+    if (process.argv[2]) {
+      mkdirSync(process.argv[2], { recursive: true })
+      await section.screenshot({ path: process.argv[2] + '/Gravidade-' + mode + '.png', animations: 'disabled' })
+    }
+    await call('select', 'body')
     await physics.getByText(flat ? 'Rigidbody2D' : 'Rigidbody', { exact: true }).waitFor()
     await fold('Material físico')
     await field('Combinar atrito').selectOption('mean')

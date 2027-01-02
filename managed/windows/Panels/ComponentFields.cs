@@ -121,6 +121,23 @@ internal sealed partial class Studio
             ui.Notice("Afeta sprites com Receber luz 2D.", false);
         }
         if (type is "point" or "spot") Field("range");
+        if (EffectsSession.CanEditSourceRadius(scene, light))
+        {
+            var sources = InspectedGroup(obj).Where(o => !o.B("locked") && o.Root == project)
+                .Select(o => o["light"]).OfType<JsonObject>().Where(l => EffectsSession.CanEditSourceRadius(scene, l)).ToArray();
+            const string label = EffectsSession.SourceRadiusLabel;
+            double Radius(JsonObject l) => l.N("sourceRadius", EffectsSession.DefaultSourceRadius);
+            double initial = Radius(light);
+            ui.NumberAt(ui.CaptionRow(label, EffectsSession.SourceRadiusTip), label, initial, value =>
+            {
+                if (!CanEdit || light.Root != project || sources.All(l => Radius(l) == value)) return;
+                Change(() =>
+                {
+                    foreach (var source in sources)
+                        if (Radius(source) != value) source["sourceRadius"] = value;
+                });
+            }, 0, EffectsSession.MaxSourceRadius, mixed: sources.Any(l => Radius(l) != initial));
+        }
         if (type == "spot")
         {
             // Cenas antigas podem não gravar os valores padrão do cone.
@@ -135,7 +152,7 @@ internal sealed partial class Studio
         }
         foreach (var field in light)
             if (field.Key is not ("type" or "color" or "power" or "enabled" or "range" or "shadows" or "shadowStrength" or "hardShadows" or "spotAngle" or "penumbra"
-                or "aimFromRotation" or "spriteLayers" or "innerRadius" or "outerAngle2D" or "innerAngle2D" or "falloff2D"))
+                or "aimFromRotation" or "sourceRadius" or "spriteLayers" or "innerRadius" or "outerAngle2D" or "innerAngle2D" or "falloff2D"))
                 Field(field.Key);
         if (type is "spot" or "point" or "sun") Field("shadows");
         if ((type is "spot" or "point" or "sun") && light.B("shadows"))

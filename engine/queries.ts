@@ -14,7 +14,7 @@ interface QueryScene {
   filters: CollisionFilters
   mode: Mode
   core?: QueryCore
-  poses?: WeakMap<Entity, QueryPose>
+  poses?: Pick<WeakMap<Entity, QueryPose>, 'get'>
   queriesStartInColliders?: boolean
   queriesHitBackfaces?: boolean
   entities: Entity[]

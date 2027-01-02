@@ -30,6 +30,22 @@ public static partial class Physics
 
 public static partial class Physics2D
 {
+    // Deslocamento máximo por passo. Cenas sem configuração preservam a
+    // translação livre. Atribuir +infinito restaura esse comportamento.
+    public static float maxTranslationSpeed
+    {
+        get
+        {
+            string value = Host.Send("maxTranslationSpeed", text: "2");
+            return value.Length == 0 ? float.PositiveInfinity : (float)Host.Number(value);
+        }
+        set
+        {
+            if (float.IsPositiveInfinity(value)) Host.Send("clearMaxTranslationSpeed", text: "2");
+            else Host.Send("setMaxTranslationSpeed", text: "2", x: value);
+        }
+    }
+
     public static bool queriesStartInColliders
     {
         get => Host.Flag(Host.Send("queriesStartInColliders", text: "2", x: -1));

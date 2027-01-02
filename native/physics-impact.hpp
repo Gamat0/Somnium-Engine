@@ -112,12 +112,18 @@ double closingSpeed(const Body &a, const Body &b, const Hit &hit, int d) {
     return dot(relativeVelocity(a, b, arm(a, hit, d), arm(b, hit, d), n, d), n);
 }
 
-void moveBody(Body &b, int d, double dt) {
+void moveBody(Body &b, int d, double dt, bool wholeStep = false) {
     if (dt <= 0) return;
     using namespace somnium::angular;
     const double speed = angularSpeed(b);
     if (!speed) {
-        for (int k = 0; k < d; ++k) b.p[k] = float(b.p[k] + dt * b.v[k]);
+        // No passo linear inteiro, arredonde a translação antes de somá-la.
+        // Mantenha a precisão dos tempos fracionários de impacto e das juntas.
+        if (wholeStep && (d == 2 || b.inverseMass > 0)) {
+            for (int k = 0; k < d; ++k) b.p[k] += float(dt) * b.v[k];
+        } else {
+            for (int k = 0; k < d; ++k) b.p[k] = float(b.p[k] + dt * b.v[k]);
+        }
         return;
     }
     const double angle = .5 * speed * dt, s = std::sin(angle) / speed;
@@ -125,7 +131,13 @@ void moveBody(Body &b, int d, double dt) {
     Quaternion turn{w[0]*s, w[1]*s, w[2]*s, std::cos(angle)};
     Quaternion q = turn * fromEuler(b.spin.rotation);
     if (d == 2) {
-        b.spin.rotation[2] += w[2] * dt / radians;
+        if (wholeStep && dt == float(dt) && std::isfinite(float(b.spin.rotation[2])) && std::isfinite(float(w[2]))) {
+            // A física soma em radianos float. Guarde o produto em graus sem
+            // arredondar novamente a pose da qual partirá o próximo passo.
+            const float previous = float(b.spin.rotation[2] * float(radians));
+            const float next = previous + float(w[2]) * float(dt);
+            b.spin.rotation[2] = double(next) * float(1. / radians);
+        } else b.spin.rotation[2] += w[2] * dt / radians;
         const double z = .5 * b.spin.rotation[2] * radians;
         q = {0, 0, std::sin(z), std::cos(z)};
     } else toEuler(q, b.spin.rotation);
@@ -133,6 +145,11 @@ void moveBody(Body &b, int d, double dt) {
     b.rotation[1] = float(q.y);
     b.rotation[2] = float(q.z);
     b.rotation[3] = float(q.w);
+    // Sem braço, o giro não altera a translação do centro de massa.
+    if (wholeStep && d == 2 && !b.lever[0] && !b.lever[1]) {
+        for (int k = 0; k < d; ++k) b.p[k] += float(dt) * b.v[k];
+        return;
+    }
     const auto basis = impact::ob::rotation(turn.x, turn.y, turn.z, turn.w);
     const auto newLever = impact::ob::toWorld(basis, impact::read(b.lever));
     for (int k = 0; k < d; ++k) {

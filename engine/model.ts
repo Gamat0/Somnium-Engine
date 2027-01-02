@@ -13,7 +13,7 @@ import { behaviors, parameters, API_VERSION } from '../extensions'
 import { checkInputActions } from './input-actions'
 import { inputAxisSchema } from './input-axes'
 
-export const VERSION = '0.18.0'
+export const VERSION = '0.19.0'
 export const FORMAT = 1
 export const id = () => crypto.randomUUID()
 export const clone = <T>(v: T): T => structuredClone(v)
@@ -127,6 +127,10 @@ const triangleMesh = z.object({
   (mesh) => mesh.indices.length % 3 === 0 && mesh.indices.every((i) => i < mesh.vertices.length),
   'Cada triângulo precisa de três índices de vértices válidos.',
 )
+// Raio físico em metros para luzes locais no perfil HDRP. A ausência continua
+// distinguível de um raio zero escolhido explicitamente.
+export const defaultSourceRadius = 0.025
+export const maxSourceRadius = 1000
 export const componentSchemas = {
   mesh: z.object({
     shape: z.enum(shapes),
@@ -245,6 +249,8 @@ export const componentSchemas = {
     fxaa: z.boolean().optional(),
     renderShadows: z.boolean().optional(),
     pipelineData: z.enum(['urp', 'hdrp']).optional(),
+    colorGradingMode: z.enum(['ldr', 'hdr']).optional(),
+    colorGradingLutSize: z.number().int().min(16).max(65).optional(),
     backgroundColor: col.optional(),
     projection: z.enum(['orthographic', 'perspective']),
     size: z.number().min(0.1).max(10000),
@@ -263,8 +269,10 @@ export const componentSchemas = {
     falloff2D: unit.optional(),
     enabled: z.boolean().optional(),
     aimFromRotation: z.boolean().optional(),
+    sourceRadius: z.number().finite().min(0).max(maxSourceRadius).optional(),
     spotAngle: z.number().min(1).max(178).optional(),
     penumbra: unit.optional(),
+    quadraticSpot: z.boolean().optional(),
     shadowStrength: unit.optional(),
     hardShadows: z.boolean().optional(),
     color: col,
@@ -532,14 +540,22 @@ const volumeChannel = z.enum([
   'gainB',
   'gainW',
 ])
+const volumeShape = {
+  center: v3,
+  boxSize: v3.refine((axes) => axes.every((a) => a >= 0.01 && a <= 100000)).optional(),
+  boxRotation: v3.optional(),
+}
+const volumeRadius = z.number().min(0.01).max(100000)
+const additionalShape = z
+  .object({ ...volumeShape, radius: volumeRadius.optional() })
+  .refine((shape) => shape.boxSize !== undefined || shape.radius !== undefined)
 const volumeSchema = z.object({
   name,
   enabled: z.boolean(),
   weight: unit,
   local: z.boolean(),
-  center: v3,
-  boxSize: v3.refine((axes) => axes.every((a) => a >= 0.01 && a <= 100000)).optional(),
-  boxRotation: v3.optional(),
+  ...volumeShape,
+  additionalShapes: z.array(additionalShape).optional(),
   overrides: z
     .array(volumeChannel)
     .max(volumeChannel.options.length)
@@ -577,7 +593,7 @@ const volumeSchema = z.object({
   gainB: wheelColor,
   gainW: signedUnit.optional(),
   quadraticFalloff: z.boolean().optional(),
-  radius: z.number().min(0.01).max(100000),
+  radius: volumeRadius,
   falloff: z.number().min(0).max(100000),
   exposure: z.number().min(-6).max(6),
   contrast: signedUnit,
@@ -647,6 +663,11 @@ const sceneSchema = z.object({
   fogStart: z.number().min(0).max(1e6).optional(),
   fogEnd: z.number().min(0).max(1e6).optional(),
   gravity: scalar,
+  gravityX: scalar.optional(),
+  gravityZ: scalar.optional(),
+  maxTranslationSpeed2D: z.number().min(0.0001).max(3.4028234663852886e38).optional(),
+  deferredMoves2D: z.literal(true).optional(),
+  initialTriggers3D: z.literal(true).optional(),
   camera: small,
   entities: z.array(entitySchema).max(8192),
 })
@@ -728,6 +749,18 @@ const projectSchema = z.object({
 })
 export type Project = z.infer<typeof projectSchema>
 export type Mode = Scene['mode']
+
+// No Player a marca da cena substitui o histórico de importações do projeto.
+export function importedTriggers3D(project: Project, scene: Scene) {
+  if (scene.mode !== '3D') return false
+  return scene.initialTriggers3D || project.unityImports?.some((batch) => batch.scenes.includes(scene.id)) === true
+}
+
+export function importedMotion2D(project: Project, scene: Scene) {
+  if (scene.mode !== '2D') return false
+  return scene.deferredMoves2D || project.unityImports?.some((batch) => batch.scenes.includes(scene.id)) === true
+}
+
 export function entity(name: string, props: Partial<Entity> = {}): Entity {
   return {
     id: id(),
@@ -865,6 +898,7 @@ export function scene(name: string, mode: Mode): Scene {
     power: mode === '2D' ? 2.8 : 1.6,
     fog: 0,
     gravity: -22,
+    ...(mode === '2D' ? { maxTranslationSpeed2D: 100 } : {}),
     camera: camera.id,
     entities,
   }
@@ -873,6 +907,7 @@ export function scene(name: string, mode: Mode): Scene {
 // com iluminação própria mantêm o enquadramento e o fundo originais.
 export function blankScene(name: string, mode: Mode): Scene {
   const s = scene(name, mode)
+  s.gravity = -9.81
   Object.assign(s.entities[0].camera!, { fov: 60, nearClip: 0.3, farClip: 1000 })
   if (mode === '3D') {
     const [camera, sun] = s.entities

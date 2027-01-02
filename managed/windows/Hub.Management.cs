@@ -65,12 +65,7 @@ internal sealed partial class Hub
     }
     void LaunchVersion(Installation install, HubProject? project = null)
     {
-        if (project != null)
-        {
-            HubProjects.RequireOutsideTrash(project.Path);
-            if (!File.Exists(project.Path)) throw new IOException("O projeto não foi encontrado. Atualize a biblioteca com F5.");
-            if (WindowInstance.Activate(ProjectRequest.Key(project.Path))) return;
-        }
+        if (project != null && !DesktopLauncher.NeedsEditor(project.Path)) return;
         if (install.Current)
         {
             if (project == null) app.Browse(); else app.OpenFile(project.Path);

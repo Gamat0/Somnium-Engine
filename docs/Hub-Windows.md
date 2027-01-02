@@ -41,6 +41,12 @@ Use **Modelos → Importar** para reaproveitar um arquivo portátil. Para criar 
 - **Renomear título** preserva o caminho e guarda uma cópia do conteúdo anterior em `Documentos/Somnium/Backups`. Feche o editor desse projeto primeiro.
 - **Duplicar** copia a última versão gravada e cria uma nova identificação. Salve as alterações pendentes antes de duplicar. A cópia pode usar outro formato. Em uma pasta, somente o conteúdo registrado no índice compõe a cópia.
 
+## Recuperar um projeto movido
+
+Se um disco estiver desconectado ou faltar o arquivo do projeto ou da cena inicial, o cartão de **Recentes** continua na biblioteca. Reconecte o disco e use **Verificar**. Se mudou o arquivo de lugar, use **Localizar** e escolha o documento do mesmo projeto e formato. Uma cópia criada com **Duplicar** tem outra identificação.
+
+O Hub conserva o favorito e tenta reunir as etiquetas. Se a união ultrapassar cinco, confira o aviso e as etiquetas do destino. O Hub bloqueia a edição e o descarte de projetos indisponíveis. Se o documento já estiver aberto por um caminho equivalente, a janela existente volta ao primeiro plano.
+
 ## Remover, restaurar ou excluir
 
 Clique em **…** no cartão ou use o botão direito do mouse. Confira o título e o local do projeto antes de confirmar uma operação.

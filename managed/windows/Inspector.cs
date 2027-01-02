@@ -258,7 +258,22 @@ internal sealed partial class Studio
         rows.Choice("Câmera principal", scene.Item("entities", scene.S("camera")).S("name", "Nenhuma"),
             () => MenuAt(scene.Objects("entities").Where(CameraStackEdit.Base)
                 .Select(obj => (obj.S("name"), (Action)(() => Change(() => scene["camera"] = obj.S("id")))))));
-        PropertyRow(rows, scene, scene, "scene", "gravity");
+        bool flat = scene.S("mode") == "2D";
+        double[] gravity = flat ? [scene.N("gravityX"), scene.N("gravity")] :
+            [scene.N("gravityX"), scene.N("gravity"), scene.N("gravityZ")];
+        rows.VectorAt(rows.CaptionRow("Gravidade", "Aceleração da cena em m/s²."), "Gravidade", gravity,
+            (axis, value) => EditSharedField(scene, scene, "scene", axis == 0 ? "gravityX" : axis == 1 ? "gravity" : "gravityZ", value));
+        if (flat)
+        {
+            bool limited = scene[PhysicsScene.Speed] != null;
+            rows.Toggle("Limitar translação", limited, () => Change(() => PhysicsScene.LimitTranslation(scene, !limited)),
+                PhysicsScene.LimitTip);
+            if (limited)
+                rows.NumberAt(rows.CaptionRow(PhysicsScene.SpeedLabel, PhysicsScene.SpeedHint(scene.N(PhysicsScene.Speed))),
+                    PhysicsScene.SpeedLabel, scene.N(PhysicsScene.Speed),
+                    value => EditSharedField(scene, scene, "scene", PhysicsScene.Speed, value),
+                    PhysicsScene.MinimumSpeed, PhysicsScene.MaximumSpeed);
+        }
         rows.Y += 6;
         if (rows.Section("sceneSky", "Céu e sol", "sun"))
         {

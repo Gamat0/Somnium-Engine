@@ -452,7 +452,12 @@ function archipelago(p: Project) {
   return p
 }
 export function makeProject(template: Template, name: string, look: TemplateLook = 'original') {
-  return applyTemplateLook(buildTemplate(template, name), look)
+  const p = buildTemplate(template, name)
+  // Os jogos de exemplo conservam a física usada para desenhar suas fases.
+  if (template === 'flat') p.scenes[0].gravity = -9.81
+  else if (template !== 'space')
+    for (const scene of p.scenes) delete scene.maxTranslationSpeed2D
+  return applyTemplateLook(p, look)
 }
 function buildTemplate(template: Template, name: string) {
   const mode: Mode = templates.find((t) => t.key === template)!.mode

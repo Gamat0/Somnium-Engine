@@ -143,6 +143,7 @@ internal sealed partial class Hub
         ButtonAt(g, "new", new(right - 152, 25, 152, 38), "Novo projeto", NewProject, "plus", true);
         int y = 84;
         int tools = right - (w >= 820 ? 434 : 386);
+        if (projectFilter == "Indisponíveis") tools -= 34;
         InputAt(g, search, new(x, y, Math.Min(Math.Clamp(w / 2, 360, 520), tools - x - 12), 36), w < 780 ? "Pesquisar" : "Pesquisar projetos");
         Tool(g, "favorites", new(tools, y, 38, 36), favorites ? "starred" : "favorite",
             () => { favorites = !favorites; ResetView(); }, favorites, favorites ? Gold : null, 20);
@@ -245,6 +246,7 @@ internal sealed partial class Hub
     }
     static string Activity(HubProject p, bool modified = false)
     {
+        if (modified && p.Unavailable) return "—";
         var date = modified ? p.Modified : p.Opened;
         var elapsed = DateTime.Now - date;
         return elapsed.TotalMinutes < 1 ? "Agora" : elapsed.TotalMinutes < 60 ? $"Há {(int)elapsed.TotalMinutes} min" :
@@ -305,16 +307,24 @@ internal sealed partial class Hub
             Round(g, Success, new Rectangle(r.Right - 89, y + 20, 7, 7), 4);
             TextAt(g, "Em uso", new(r.Right - 77, y + 12, 57, 22), 12, Success, true, Centered);
         }
+        else if (p.Unavailable)
+            Badge(g, new(r.Right - 121, y + 12, 109, 22), "Indisponível", Warn, Field);
         TextAt(g, p.Name, new(x + 16, bottom + 10, w - 92, 28), 16, Ink, true);
         string scenes = p.Scenes == 1 ? "1 cena" : p.Scenes + " cenas";
         TextAt(g, p.Format + "   ·   " + scenes, new(x + 16, bottom + 40, w - 140, 24), 13, Secondary);
-        TextAt(g, Activity(p, Pref.Order == 3), new(r.Right - 116, bottom + 40, 100, 24), 12.5f, Secondary, false, TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
-        Hit(p.Path, r, () => app.OpenFile(p.Path));
+        TextAt(g, p.Unavailable && !p.Open ? p.AccessAction : Activity(p, Pref.Order == 3),
+            new(r.Right - 116, bottom + 40, 100, 24), 12.5f, p.Unavailable ? Warn : Secondary, false,
+            TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+        Hit(p.Path, r, () => app.OpenRecent(p));
         ProjectTags(g, p, x + 12, bottom - 34, w - 24, true);
         CardActions(g, p, new(r.Right - 73, bottom + 9, 30, 30), new(r.Right - 40, bottom + 9, 30, 30));
     }
     static string VersionHint(HubProject project)
     {
+        if (project.Unavailable && !project.Open)
+            return project.Access == ProjectAccess.Missing
+                ? "Verifique o disco e pressione F5 ou clique para localizar o projeto original."
+                : "Confira o acesso ao projeto e à cena inicial. Clique para tentar de novo.";
         string source = project.SavedEditor == "" ? "sem registro neste computador" : "Somnium " + project.SavedEditor;
         string target = project.Open ? "Projeto em uso" : "Abrir com Somnium " + VersionName;
         return $"Último salvamento local · {source}\n{target}\nVersão do jogo · " +
@@ -340,13 +350,18 @@ internal sealed partial class Hub
         TextAt(g, p.Format, new(c.FormatX, r.Y, 53, r.Height), 13, Secondary);
         Badge(g, new(c.FormatX + 55, r.Y + 21, 33, 22), p.Mode, Frost, focused ? Field : Side);
         TextAt(g, Activity(p, Pref.Order == 3), new(c.DateX, r.Y, r.Right - c.DateX - 40, r.Height), 13, Secondary);
-        Hit(p.Path, r, () => app.OpenFile(p.Path));
+        Hit(p.Path, r, () => app.OpenRecent(p));
         ProjectTags(g, p, c.NameX + length + 5, r.Y + 9, available - length - 5, false);
         int versionWidth = c.DateX - c.EditorX - 8;
         if (p.Open)
         {
             Round(g, Success, new Rectangle(c.EditorX, r.Y + 17, 7, 7), 4);
             TextAt(g, "Em uso", new(c.EditorX + 14, r.Y + 9, versionWidth - 14, 22), 13, Success);
+        }
+        else if (p.Unavailable)
+        {
+            TextAt(g, "Indisponível", new(c.EditorX, r.Y + 9, versionWidth, 22), 13, Warn, true);
+            TextAt(g, p.AccessAction, new(c.EditorX, r.Y + 32, versionWidth, 21), 12, Secondary);
         }
         else
         {
@@ -357,8 +372,9 @@ internal sealed partial class Hub
             Hit(version, area, () => ChooseVersion(p, new(area.Left, area.Bottom)));
         }
         bool different = p.SavedEditor != "" && p.SavedEditor != VersionName;
-        TextAt(g, p.SavedEditor == "" ? "Sem registro" : "Salvo em " + p.SavedEditor,
-            new(c.EditorX, r.Y + 32, versionWidth, 21), 12, different ? Gold : focused ? Secondary : Quiet);
+        if (!p.Unavailable)
+            TextAt(g, p.SavedEditor == "" ? "Sem registro" : "Salvo em " + p.SavedEditor,
+                new(c.EditorX, r.Y + 32, versionWidth, 21), 12, different ? Gold : focused ? Secondary : Quiet);
         CardActions(g, p, new(r.Left + 6, r.Y + 16, 32, 32), new(r.Right - 38, r.Y + 16, 32, 32));
     }
     void Empty(Graphics g, int x, int y, int w, string heading, string detail, string caption, Action act, string icon)

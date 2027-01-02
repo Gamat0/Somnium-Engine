@@ -141,12 +141,37 @@ try {
       const actual = pixels.slice()
       const calls = stage.renderer.info.render.calls
       const adapted = material.onBeforeCompile !== T.Material.prototype.onBeforeCompile
+      // A neblina é composta em luz linear. O material de referência do Three
+      // faz a mistura no espaço do destino. Compare os dois no mesmo alvo linear
+      // e confira também o canvas sRGB inteiro sem neblina.
+      const fog = stage.scene.fog
+      const target = fog ? new T.WebGLRenderTarget(n, n) : null
+      function sampleTarget(output) {
+        stage.renderer.setRenderTarget(output)
+        stage.draw(0, camera)
+        if (output) {
+          stage.renderer.readRenderTargetPixels(output, 0, 0, n, n, pixels)
+          if (!pixels.some((value, index) => index % 4 === 0 && value > 0))
+            throw Error('A superfície com neblina não chegou ao alvo linear')
+        } else read()
+        stage.renderer.setRenderTarget(null)
+        return pixels.slice()
+      }
+      const linear = target && sampleTarget(target)
+      stage.scene.fog = null
+      const clear = target ? sampleTarget(null) : actual
       material.onBeforeCompile = T.Material.prototype.onBeforeCompile
       material.needsUpdate = true
-      stage.draw(0, camera)
-      read()
       let maxDiff = 0
-      for (let i = 0; i < pixels.length; i++) maxDiff = Math.max(maxDiff, Math.abs(pixels[i] - actual[i]))
+      function compare(before, after) {
+        for (let i = 0; i < before.length; i++) maxDiff = Math.max(maxDiff, Math.abs(before[i] - after[i]))
+      }
+      compare(clear, sampleTarget(null))
+      if (target) {
+        stage.scene.fog = fog
+        compare(linear, sampleTarget(target))
+        target.dispose()
+      }
       const sample = (x) => [...actual.slice(4 * ((n * n) / 2 + x), 4 * ((n * n) / 2 + x) + 3)]
       return {
         shape,

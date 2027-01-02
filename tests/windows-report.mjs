@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { resolve, join, relative } from 'node:path'
 import { existsSync, statSync } from 'node:fs'
 import assert from 'node:assert/strict'
-const root = resolve(process.argv[2] ?? 'reports/Somnium-0.18.0')
+const root = resolve(process.argv[2] ?? 'reports/Somnium-0.19.0')
 const b = await browser()
 try {
   const page = await b.newPage({ viewport: { width: 1440, height: 920 } })

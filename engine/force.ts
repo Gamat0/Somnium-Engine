@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import type { Entity, Mode, Vec } from './model'
-import { defaultMaxLinearVelocity, effectiveMass, simulated } from './body-access'
+import { effectiveMass, simulated } from './body-access'
 
 // Em 3D, o corpo recebe aceleração e variação de velocidade. Em 2D,
 // continuous guarda newtons e o impulso altera a velocidade imediatamente.
@@ -94,21 +94,13 @@ export class Forces {
 
   flush(bodies: Entity[], mode: Mode, dt: number) {
     const hasForces = this.pending.size || this.legacy.size
-    if (!hasForces && mode === '2D') return
+    if (!hasForces) return
     for (const e of bodies) {
       const c = e.collider
       if (c?.type !== 'dynamic') continue
-      if (hasForces && (this.pending.has(e) || this.legacy.has(e))) {
+      if (this.pending.has(e) || this.legacy.has(e)) {
         c.velocity = this.velocity(e, mode, dt, true)
         this.remove(e)
-      }
-      if (mode !== '3D') continue
-      const limit = c.maxLinearVelocity ?? defaultMaxLinearVelocity
-      const [x, y, z] = c.velocity
-      const speedSquared = x * x + y * y + z * z
-      if (speedSquared > limit * limit) {
-        const ratio = limit / Math.sqrt(speedSquared)
-        for (let i = 0; i < 3; ++i) c.velocity[i] *= ratio
       }
     }
   }

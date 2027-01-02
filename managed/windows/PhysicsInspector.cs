@@ -38,6 +38,7 @@ internal sealed partial class PhysicsEditor
             else if (section == Section.Layers) LayerFields(body);
             else if (section == Section.Joints) JointFields(body);
             else BodyFields(body);
+            if (section == Section.Body) SceneFields();
             inspector.AutoScrollMinSize = new Size(0, row + 8);
         }
         finally { inspector.ResumeLayout(true); syncing = false; }
@@ -103,7 +104,8 @@ internal sealed partial class PhysicsEditor
     void Number(JsonObject parent, string key, string label, double min = -1e6, double max = 1e6, decimal step = .1m, int digits = 3, double fallback = 0)
     {
         inspector.Add(Caption(label, 166, 23, Letters, 12.5f), 12, row);
-        var input = NumberBox(label, key, 182, 121, min, max, digits, step, parent.N(key, fallback));
+        var name = parent == Model.Collider && key == "gravity" ? "gravityFactor" : key;
+        var input = NumberBox(label, name, 182, 121, min, max, digits, step, parent.N(key, fallback));
         input.ValueChanged += (_, _) => ChangeBody(() => Model.Set(parent, key, (double)input.Value, true));
         row += 28;
     }
@@ -141,8 +143,29 @@ internal sealed partial class PhysicsEditor
         ActionRow("Zona de gatilho", () => Add(false, true));
         if (obj["tiles"].B("solid"))
             Note("O mapa sólido já produz caixas por linha de blocos. Adicionar outro colisor criará uma forma adicional.", 55, Amber);
-        Title("Cena");
-        Number(Model.Scene, "gravity", "Gravidade Y");
+    }
+    void SceneFields()
+    {
+        Title("Cena   /   Gravidade (m/s²)");
+        Number(Model.Scene, "gravityX", "Gravidade X", digits: 4);
+        Number(Model.Scene, "gravity", "Gravidade Y", digits: 4);
+        if (!Model.Flat)
+        {
+            Number(Model.Scene, "gravityZ", "Gravidade Z", digits: 4);
+            return;
+        }
+        var limit = Flag(inspector, "Limitar translação", 12, row, 291);
+        limit.Name = "limitTranslation";
+        limit.Checked = Model.Scene[PhysicsScene.Speed] != null;
+        Tips.SetToolTip(limit, PhysicsScene.LimitTip);
+        limit.CheckedChanged += (_, _) => ChangeBody(() => Model.LimitTranslation(limit.Checked), true);
+        row += 28;
+        if (!limit.Checked) return;
+        inspector.Add(Caption(PhysicsScene.SpeedLabel, 130, 23, Letters, 12.5f), 12, row);
+        var speed = inspector.Add(PhysicsScene.SpeedInput(Model.Scene, 157, FieldBg, Letters,
+            value => ChangeBody(() => Model.Set(Model.Scene, PhysicsScene.Speed, value, true))), 146, row + 1);
+        speed.Leave += (_, _) => Model.EndEdit();
+        row += 28;
     }
     void CaptureMesh()
     {
@@ -267,8 +290,6 @@ internal sealed partial class PhysicsEditor
             Picker(body, "frictionCombine", "Combinar", policies, "default");
             Note("Duas regras padrão usam o maior valor. Entre regras diferentes, prevalece a última na ordem da lista.", 53);
         }
-        Title("Cena");
-        Number(Model.Scene, "gravity", "Gravidade Y");
         Note("As formas giram com o objeto. Verde indica colisor, roxo indica gatilho e amarelo destaca a seleção.", 51);
         ActionRow(terrain ? "Remover material de contato" : "Remover colisor", () => ChangeBody(() => Model.Remove("collider"), true));
     }
@@ -344,7 +365,7 @@ internal sealed partial class PhysicsEditor
         Number(agent, "range", "Alcance");
         Number(agent, "stop", "Distância de parada");
         Number(agent, "grid", "Célula da grade", .1, 50);
-        Note(Model.Flat ? "A busca usa os eixos X e Y." : "A busca usa o plano horizontal XZ. A gravidade age em Y.", 36);
+        Note(Model.Flat ? "A busca usa os eixos X e Y." : "A busca usa o plano horizontal XZ.", 36);
         Note("Azul tracejado indica o alcance e a direção do alvo. O círculo amarelo marca a distância de parada. O trajeto contínuo vem da simulação.", 61);
         if (Model.Collider.S("type") == "static")
             ActionRow("Converter o corpo em dinâmico", () => ChangeBody(() => Model.Set(Model.Collider!, "type", "dynamic"), true));

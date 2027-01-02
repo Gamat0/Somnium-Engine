@@ -19,8 +19,11 @@ struct SGLight {
 struct SGLocalLight {
     float positionRange[4], colorPower[4], directionCutoff[4], cone[4];
     // directionCutoff.w = cos(meia abertura externa), zero para ponto.
-    // cone.x = cos(meia abertura interna) para a penumbra do refletor.
-    // cone.y = força da sombra local de 0 a 1 via sg_lights. Z reservado. W = 0 Soft, 1 Hard.
+    // |cone.x| = cos(meia abertura interna). Zero indica borda rígida.
+    // Positivo usa smoothstep, negativo usa a rampa quadrática.
+    // cone.y = força da sombra local de 0 a 1 via sg_lights. Z reservado ao atlas.
+    // cone.w = 0 Soft, 1 Hard. Para raio HDRP explícito, use ±(3 + raio em mm),
+    // sem arredondar. Sinal positivo para Hard. Permanecem os mesmos 64 bytes.
 };
 // Registros de mesmo passo da tabela 3D, fora da grade de luzes por bloco.
 struct SGSpriteLight {
@@ -64,6 +67,7 @@ struct SGVolumeOptics {
     float grainSettings[4]{}; // resposta à luminância e espaço reservado
 };
 // A entrada estendida habilita a correção RGBW em grainSettings.y.
+// grainSettings.z seleciona a queda pontual. 0 original, 1 pontual, 2 raio de 25 mm.
 struct SGVolumeWheels {
     SGVolumeOptics optics;
     float liftGrade[4]{1, 1, 1, 0};

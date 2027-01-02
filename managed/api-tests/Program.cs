@@ -225,10 +225,26 @@ internal static partial class Program
         a.transform.Translate(Vector3.forward, Space.Self);
         Equal(Calls[^1].op, "move");
         Equal(Calls[^1].x, -1d);
+        Equal(Calls[^1].text, "transform");
         a.transform.Rotate(10, 20, 30);
-        Equal(Calls[^1], ("rotate", "A", "", 10d, 20d, 30d));
+        Equal(Calls[^1], ("rotate", "A", "transform", 10d, 20d, 30d));
         a.transform.position += Vector3.up;
-        Equal(Calls[^1], ("setPosition", "A", "", 1d, 3d, 3d));
+        Equal(Calls[^1], ("setPosition", "A", "transform", 1d, 3d, 3d));
+        a.transform.eulerAngles = new Vector3(12, 34, 56);
+        Equal(Calls[^1], ("setRotation", "A", "transform", 12d, 34d, 56d));
+
+        // A pose física 2D usa o mesmo canal de comandos, com origem explícita.
+        var planar = a.GetComponent<Rigidbody2D>()!;
+        Equal(planar.position, new Vector2(1, 2));
+        Equal(Calls[^1], ("position", "A", "body2D", 0d, 0d, 0d));
+        planar.position = new Vector2(7, 8);
+        Equal(Calls[^1], ("setPosition", "A", "body2D", 7d, 8d, 3d));
+        Equal(planar.rotation, 0f);
+        Equal(Calls[^1], ("rotation", "A", "body2D", 0d, 0d, 0d));
+        planar.rotation = 45f;
+        Equal(Calls[^1], ("setRotation", "A", "body2D", 0d, 90d, 45d));
+        _ = a.transform.position;
+        Equal(Calls[^1], ("position", "A", "", 0d, 0d, 0d));
         Equal(a.TryGetComponent<Rigidbody>(out var body), true);
         Equal(body!.isGrounded, true);
         Equal(body.velocity, new Vector3(-2.5f, -3, .01f));

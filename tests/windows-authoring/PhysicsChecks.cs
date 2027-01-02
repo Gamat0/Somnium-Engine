@@ -231,6 +231,8 @@ internal static partial class AuthoringChecks
     static async Task<JsonObject> CheckPhysicsData(string root, JsonObject flat, JsonObject stage)
     {
         string runtime = Path.Combine(root, "Runtime");
+        await CheckScenePhysicsData(runtime, flat);
+        await CheckScenePhysicsData(runtime, stage);
         await CheckSurfacePreview(runtime, stage);
         await CheckRotationPreview(runtime, flat);
         await CheckRotationPreview(runtime, stage);
@@ -386,6 +388,8 @@ internal static partial class AuthoringChecks
     }
     static void CheckPhysicsWindow(string baseDir, JsonObject project)
     {
+        CheckScenePhysicsWindow(Read(Path.Combine(baseDir, "Library", "flat.somnium")));
+        CheckScenePhysicsWindow(Read(Path.Combine(baseDir, "Library", "space.somnium")));
         CheckTorqueRendering(baseDir);
         CheckPendulumSession(baseDir);
         CheckColliderWindow(baseDir, project);

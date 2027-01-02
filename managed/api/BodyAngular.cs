@@ -149,7 +149,8 @@ public sealed partial class Rigidbody2D
     // em N·m e o momento angular de um impulso em N·m·s.
     public new float angularVelocity
     {
-        get => base.angularVelocity.z * Mathf.Rad2Deg;
+        // Arredonde a conversão uma vez. Dividir por MathF.PI perde um bit no fator.
+        get => base.angularVelocity.z * (float)(180.0 / Math.PI);
         set => base.angularVelocity = new(0, 0, value * Mathf.Deg2Rad);
     }
     public new float maxAngularVelocity

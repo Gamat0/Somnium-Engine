@@ -347,18 +347,18 @@ public sealed partial class Transform : Component
         }
         return node;
     }
-    public Vector3 position { get => Read("position"); set => Write("setPosition", value); }
-    public Vector3 rotation { get => Read("rotation"); set => Write("setRotation", value); }
+    public Vector3 position { get => Read("position"); set => Write("setPosition", value, "transform"); }
+    public Vector3 rotation { get => Read("rotation"); set => Write("setRotation", value, "transform"); }
     public Vector3 eulerAngles { get => rotation; set => rotation = value; }
     public Vector3 localScale { get => Read("scale"); set => Write("setScale", value); }
     public Vector3 forward => TransformDirection(Vector3.forward);
     public Vector3 right => TransformDirection(Vector3.right);
     public Vector3 up => TransformDirection(Vector3.up);
     public void Translate(Vector3 delta, Space relativeTo = Space.World) =>
-        Write("move", relativeTo == Space.Self ? TransformDirection(delta) : delta);
+        Write("move", relativeTo == Space.Self ? TransformDirection(delta) : delta, "transform");
     public void Translate(float x, float y, float z = 0, Space relativeTo = Space.World) =>
         Translate(new(x, y, z), relativeTo);
-    public void Rotate(Vector3 degrees) => Write("rotate", degrees);
+    public void Rotate(Vector3 degrees) => Write("rotate", degrees, "transform");
     public void Rotate(float x, float y, float z) => Rotate(new(x, y, z));
 
     public Vector3 TransformDirection(Vector3 direction)
@@ -375,7 +375,7 @@ public sealed partial class Transform : Component
     }
 
     private Vector3 Read(string key) => Host.Vector(gameObject.Send(key));
-    private void Write(string key, Vector3 v) => gameObject.Send(key, "", v.x, v.y, v.z);
+    private void Write(string key, Vector3 v, string source = "") => gameObject.Send(key, source, v.x, v.y, v.z);
 }
 
 public partial class Collider : Component

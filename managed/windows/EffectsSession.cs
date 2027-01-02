@@ -16,6 +16,22 @@ internal sealed class EffectsSession
         ["global2d"] = "Global 2D",
         ["spot2d"] = "Local 2D"
     };
+    internal const string SourceRadiusLabel = "Raio HDRP (m)";
+    internal const string SourceRadiusTip = "Raio da fonte em metros no perfil HDRP. O padrão é 0,025 m.";
+    internal const double DefaultSourceRadius = .025, MaxSourceRadius = 1000;
+    internal static bool CanEditSourceRadius(JsonObject scene, JsonObject light) =>
+        scene.S("mode", "3D") == "3D" && light.S("type") is "point" or "spot";
+
+    static bool ValidSourceRadius(JsonNode value)
+    {
+        if (value is not JsonValue number || number.GetValueKind() != JsonValueKind.Number) return false;
+        // Leia os tipos de ponto flutuante antes de serializar um possível NaN.
+        double radius = number.TryGetValue<double>(out var d) ? d
+            : number.TryGetValue<float>(out var f) ? f
+            : double.Parse(number.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture);
+        return double.IsFinite(radius) && radius is >= 0 and <= MaxSourceRadius;
+    }
+
     internal static readonly (string Key, string Label, double Default, double Max, double Slider, decimal Step)[] Local2DFields =
     [
         ("range", "Raio externo", 5, 1e6, 60, .1m),
@@ -177,6 +193,9 @@ internal sealed class EffectsSession
             if (raw.Length != 7 || raw[0] != '#' || !raw.AsSpan(1).ToString().All(Uri.IsHexDigit))
                 throw new InvalidDataException("Informe uma cor hexadecimal no formato #RRGGBB.");
         }
+        if (name == "sourceRadius" && (!CanEditSourceRadius(Scene, parent) ||
+            parent.Parent is not JsonObject lightOwner || lightOwner["light"] != parent || !ValidSourceRadius(value)))
+            throw new InvalidDataException("Informe o raio em metros para uma luz pontual ou um refletor 3D.");
         if (name is "count" or "lifetime" or "power" or "fog" or "range" or "spread" or "size" or "gravity" or "opacity" or "spotAngle" or "penumbra"
             or "sunSize" or "skyClouds" or "skyHaze" or "skyExposure" or "skyRotation"
             or "innerRadius" or "outerAngle2D" or "innerAngle2D" or "falloff2D")
